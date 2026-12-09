@@ -11,7 +11,7 @@ All files under `src/main/resources` were compared byte for byte with the releas
 1. Extract the ZIP and open the `ricnnegun` directory containing `settings.gradle`. Install a JDK 25 and point `JAVA_HOME` to it. The first build needs access to Gradle, Fabric and Mojang dependency repositories.
 2. From PowerShell run `.\gradlew.bat clean build`. On Linux or macOS run `sh gradlew clean build`. The wrapper selects Gradle 9.8.2. The project pins Fabric Loom 1.19.7, Loader 0.20.1 and Fabric API 0.169.0+26.3.
 3. Install `build/libs/ricnnegun-1.1.0-fabric-26.3.jar` on both client and server with Fabric API. Keep one Ricnnegun JAR per installation. Remove the legacy Rinnegun datapack and disable its resource pack. Restart both sides.
-4. Search JEI for `@ricnnegun` or open Tools & Utilities in creative. To isolate registration from recipe or JEI issues, use `/give @s ricnnegun:eye 4` and `/give @s ricnnegun:overpowered_eye`.
+4. Search `@ricnnegun` in JEI for both eyes, or open Tools & Utilities in creative. To isolate registration from recipe or JEI issues, use `/give @s ricnnegun:eye 4` and `/give @s ricnnegun:overpowered_eye`.
 
 ## Player contract
 
@@ -20,7 +20,7 @@ All files under `src/main/resources` were compared byte for byte with the releas
 | Standard red eye | Eye of Ender, popped chorus fruit, echo shard → 4 | Stacks to 16. A successful swap consumes one eye and the quoted XP. |
 | Overpowered purple eye | Eye of Ender, popped chorus fruit, recovery compass, two dragon eggs, two nether stars → 1 | Stacks to one, has an enchantment glint, and spends only the quoted XP. |
 
-Hold an eye in the main hand. The action bar refreshes every five ticks with the mob’s name, distance rounded up to whole blocks, and XP cost. Right-click recomputes eligibility. Survival requires at most half maximum health and sufficient XP points. Health takes priority when both checks fail. The Ender Dragon, Wither and Warden are excluded in survival. Creative allows those bosses, bypasses health and XP, and preserves either item. Both modes use the same configured range and line-of-sight rules. The mob list is explicit, so new or modded types need tag entries.
+Hold either eye in the main hand and aim at a mob. The action bar refreshes every five ticks with the mob’s name, distance rounded up to whole blocks, and XP price. Both eyes spend XP proportional to distance. Right-click swaps exact XYZ positions and recomputes eligibility. In survival the mob must be at 50% health or below, and the player needs sufficient XP points. Health takes priority when both checks fail. The standard eye also spends one item. The Ender Dragon, Wither and Warden are excluded in survival. In creative both eyes are reusable, cost 0 XP, and can swap with full-health mobs and bosses within range. Both modes use the same configured range and line-of-sight rules. The mob list is explicit, so new or modded types need tag entries. Existing eyes convert when carried in a player inventory. Chest contents convert after they enter a player inventory. Carried amethyst shards marked with legacy custom data convert every 20 ticks.
 
 A successful exchange preserves exact XYZ endpoints. Enderman teleport sounds and portal bursts play at both ends, with a portal-particle line between them. The standard eye also plays its break sound in creative. A failed exchange should spend nothing.
 
