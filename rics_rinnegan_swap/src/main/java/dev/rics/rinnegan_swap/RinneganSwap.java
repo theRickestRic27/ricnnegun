@@ -4,10 +4,12 @@ import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
+import net.minecraft.commands.Commands;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -18,6 +20,7 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -62,6 +65,16 @@ public final class RinneganSwap implements ModInitializer {
         server.getCommandStorage().set(CONFIG_STORAGE, tag);
     }
 
+    /** Starts the shared cooldown of both eyes for a player (called by the datapack after a successful swap). */
+    private static int startCooldown(ServerPlayer player) {
+        int ticks = RinneganSwapConfig.cooldownSeconds() * 20;
+        if (ticks <= 0) return 0;
+        var cooldowns = player.getCooldowns();
+        cooldowns.addCooldown(BuiltInRegistries.ITEM.getKey(standard), ticks);
+        cooldowns.addCooldown(BuiltInRegistries.ITEM.getKey(overpowered), ticks);
+        return ticks;
+    }
+
     static ItemStack upgrade(ItemStack stack) {
         if (!stack.is(Items.AMETHYST_SHARD)) return stack;
         var custom = stack.get(DataComponents.CUSTOM_DATA);
@@ -83,6 +96,13 @@ public final class RinneganSwap implements ModInitializer {
         RinneganSwapConfig.load();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> RinneganSwapConfig.load());
         ServerLifecycleEvents.SERVER_STARTED.register(RinneganSwap::applyConfig);
+        CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
+            dispatcher.register(Commands.literal("rics_rinnegan_swap")
+                .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))
+                .then(Commands.literal("cooldown").executes(context -> {
+                    var player = context.getSource().getPlayer();
+                    return player == null ? 0 : startCooldown(player);
+                }))));
         standard = register("eye", false);
         overpowered = register("overpowered_eye", true);
         CreativeModeTabEvents.modifyOutputEvent(TAB).register(output -> {
