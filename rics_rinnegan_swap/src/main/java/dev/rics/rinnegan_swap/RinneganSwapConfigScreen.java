@@ -105,6 +105,22 @@ final class RinneganSwapConfigScreen extends Screen {
         return false;
     }
 
+    /** Dark bevelled panel behind the widgets so the text stays readable over any background. */
+    @Override
+    public void extractBackground(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
+        super.extractBackground(g, mouseX, mouseY, delta);
+        int top = Math.max(8, (height - 216) / 2);
+        int x = left - 10;
+        int y = top - 8;
+        int w = PANEL_WIDTH + 20;
+        int h = 226;
+        g.fill(x, y, x + w, y + h, 0xff000000);
+        g.fill(x + 1, y + 1, x + w - 1, y + h - 1, 0xff3c3c44);
+        g.fill(x + 2, y + 2, x + w - 2, y + h - 2, 0xff1c1c21);
+        g.fill(x + w - 3, y + 2, x + w - 2, y + h - 2, 0xff101013);
+        g.fill(x + 2, y + h - 3, x + w - 2, y + h - 2, 0xff101013);
+    }
+
     @Override
     public void extractRenderState(GuiGraphicsExtractor g, int mouseX, int mouseY, float delta) {
         int top = Math.max(8, (height - 216) / 2);
@@ -112,7 +128,7 @@ final class RinneganSwapConfigScreen extends Screen {
         g.text(font, "Ric's Rinnegan Swap configuration", left, top, 0xffffdf77, false);
         g.text(font, "Maximum swap distance (blocks)", left, top + 33, 0xffffffff, false);
         g.text(font, "Cost at maximum distance (levels)", left, top + 59, 0xffffffff, false);
-        g.text(font, "Cooldown after a swap (seconds, 0 = none)", left, top + 85, 0xffffffff, false);
+        g.text(font, "Cooldown (seconds, 0 = off)", left, top + 85, 0xffffffff, false);
 
         int d = distance();
         int c = cost();
