@@ -13,3 +13,16 @@ runs/
 *.pem
 *.jks
 *.keystore
+server.local.json
+
+# Logs, jars and zips (jars live in releases/, zips in releases/sources/)
+logs/
+*.log
+*.log.gz
+*.jar
+*.zip
+
+# Test runtime data
+test-env/server/
+test-env/client/
+test-env/logs/

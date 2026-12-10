@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "rics_rinnegan_swap:item/eye"
+  }
+}

@@ -1,0 +1,15 @@
+{
+  "criteria": {
+    "use": {
+      "trigger": "minecraft:using_item",
+      "conditions": {
+        "item": {
+          "items": "#rics_rinnegan_swap:eyes"
+        }
+      }
+    }
+  },
+  "rewards": {
+    "function": "rics_rinnegan_swap:use"
+  }
+}

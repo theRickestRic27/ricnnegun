@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "id": "rics_rinnegan_swap",
+  "name": "Ric's Rinnegan Swap",
+  "version": "0.5.0",
+  "environment": "*",
+  "entrypoints": {
+    "main": [
+      "dev.rics.rinnegan_swap.RinneganSwap"
+    ],
+    "modmenu": [
+      "dev.rics.rinnegan_swap.RinneganSwapModMenu"
+    ]
+  },
+  "depends": {
+    "minecraft": "26.3",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "java": ">=25"
+  },
+  "suggests": {
+    "modmenu": "*"
+  }
+}

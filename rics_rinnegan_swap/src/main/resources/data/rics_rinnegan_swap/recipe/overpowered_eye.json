@@ -1,0 +1,16 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "ingredients": [
+    "minecraft:ender_eye",
+    "minecraft:popped_chorus_fruit",
+    "minecraft:recovery_compass",
+    "minecraft:dragon_egg",
+    "minecraft:dragon_egg",
+    "minecraft:nether_star",
+    "minecraft:nether_star"
+  ],
+  "result": {
+    "id": "rics_rinnegan_swap:overpowered_eye",
+    "count": 1
+  }
+}

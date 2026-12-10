@@ -1,0 +1,104 @@
+package dev.rics.rinnegan_swap;
+
+import java.util.Set;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.ChatFormatting;
+import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.world.item.CreativeModeTab;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.item.component.Consumable;
+import net.minecraft.world.item.component.CustomData;
+import net.minecraft.world.item.component.UseEffects;
+
+public final class RinneganSwap implements ModInitializer {
+    public static final Logger LOGGER = LoggerFactory.getLogger("rics_rinnegan_swap");
+    private static final Identifier CONFIG_STORAGE = Identifier.fromNamespaceAndPath("rics_rinnegan_swap", "config");
+    static Item standard;
+    static Item overpowered;
+    static final ResourceKey<CreativeModeTab> TAB = ResourceKey.create(
+        Registries.CREATIVE_MODE_TAB, Identifier.withDefaultNamespace("tools_and_utilities"));
+    private static final Set<DataComponentType<?>> OLD_DEFAULTS = Set.of(
+        DataComponents.ITEM_NAME, DataComponents.ITEM_MODEL, DataComponents.MAX_STACK_SIZE,
+        DataComponents.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.CONSUMABLE,
+        DataComponents.USE_EFFECTS, DataComponents.CUSTOM_DATA);
+
+    private static Item register(String path, boolean reusable) {
+        var key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("rics_rinnegan_swap", path));
+        var properties = new Item.Properties().setId(key).stacksTo(reusable ? 1 : 16)
+            .component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(1_000_000f)
+                .animation(ItemUseAnimation.NONE).hasConsumeParticles(false).build())
+            .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1f));
+        properties.component(DataComponents.ITEM_NAME, Component.translatable("item.rics_rinnegan_swap." + path)
+            .withStyle(reusable ? ChatFormatting.DARK_PURPLE : ChatFormatting.LIGHT_PURPLE));
+        if (reusable) {
+            properties.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+        }
+        return Registry.register(BuiltInRegistries.ITEM, key, new Item(properties));
+    }
+
+    /** Copies the current configuration into the command storage read by the datapack functions. */
+    public static void applyConfig(MinecraftServer server) {
+        var tag = new CompoundTag();
+        tag.putInt("max_distance", RinneganSwapConfig.maxDistance());
+        tag.putInt("max_cost", RinneganSwapConfig.maxCost());
+        tag.putInt("scan_distance", RinneganSwapConfig.scanDistance());
+        server.getCommandStorage().set(CONFIG_STORAGE, tag);
+    }
+
+    static ItemStack upgrade(ItemStack stack) {
+        if (!stack.is(Items.AMETHYST_SHARD)) return stack;
+        var custom = stack.get(DataComponents.CUSTOM_DATA);
+        if (custom == null) return stack;
+        var tag = custom.copyTag();
+        if (!tag.getBooleanOr("rinnegun", false)) return stack;
+
+        var converted = new ItemStack(tag.getBooleanOr("reusable", false) ? overpowered : standard,
+                                      stack.getCount());
+        converted.applyComponents(stack.getComponentsPatch().forget(OLD_DEFAULTS::contains));
+        tag.remove("rinnegun");
+        tag.remove("reusable");
+        if (!tag.isEmpty()) converted.set(DataComponents.CUSTOM_DATA, CustomData.of(tag));
+        return converted;
+    }
+
+    @Override
+    public void onInitialize() {
+        RinneganSwapConfig.load();
+        ServerLifecycleEvents.SERVER_STARTING.register(server -> RinneganSwapConfig.load());
+        ServerLifecycleEvents.SERVER_STARTED.register(RinneganSwap::applyConfig);
+        standard = register("eye", false);
+        overpowered = register("overpowered_eye", true);
+        CreativeModeTabEvents.modifyOutputEvent(TAB).register(output -> {
+            output.accept(standard);
+            output.accept(overpowered);
+        });
+        ServerTickEvents.END_SERVER_TICK.register(server -> {
+            if (server.getTickCount() % 20 != 0) return;
+            for (var player : server.getPlayerList().getPlayers()) {
+                var inventory = player.getInventory();
+                for (int slot = 0; slot < inventory.getContainerSize(); slot++) {
+                    var stack = inventory.getItem(slot);
+                    var converted = upgrade(stack);
+                    if (stack != converted) inventory.setItem(slot, converted);
+                }
+            }
+        });
+    }
+}
