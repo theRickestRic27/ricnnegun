@@ -30,3 +30,4 @@ test-env/logs/
 # Mockup scratch (extracted vanilla assets and renders)
 test-env/mockups/assets/
 test-env/mockups/*.png
+test-env/client/

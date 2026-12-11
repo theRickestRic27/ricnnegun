@@ -1,56 +1,103 @@
-# Ric's Rinnegan Swap 0.6.1 developer handoff
+<img src="src/main/resources/assets/rics_rinnegan_swap/icon.png" width="128" alt="Ric's Rinnegan Swap icon">
 
-Ric's Rinnegan Swap (mod id `rics_rinnegan_swap`, short name swap mod) is a Fabric mod for Minecraft Java 26.3. Two registered items let a player exchange positions with a mob under the crosshair. 0.6.1 is alpha. It fixes unreliable targeting (the ray now passes through every block without a full collision box, and tests the mob before the block in each cell), gives the config screen a dark panel and fixes the cooldown label. 0.6.0 shows and prices the straight-line distance (the Manhattan distance is gone) and adds a cooldown after a successful swap. 0.5.0 renamed the mod (folder, mod id, namespace, package, items) to follow the workspace naming convention. Old saves are not migrated: items and command storage under the old `ricnnegun:` id no longer exist, so existing eyes become missing items. The swap range and the cost both use the straight-line distance (cost is capped), targets up to 1.5 times the maximum distance so the HUD can say a target is too far, and redraws both items as 16x16 rinnegan textures.
+# Ric's Rinnegan Swap
 
-## Release status and provenance
+> **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-All files under `src/main/resources` were compared byte for byte with the released JAR. The original Java source was unavailable. `RinneganSwap.java` was reconstructed from disassembly of the release’s only class, including registration properties, event callbacks, and legacy migration branches. The build files were assembled for this handoff using the same tool versions as the other 26.3 Fabric project in the workspace. A fresh Java 25 build and a client/server playtest are still pending. The reference JAR’s SHA-256 is `eb1c9df5e5e54bde33bf680824d4b7858ff34098cea06b4aa97d5332c91d3c4e`.
+Swap places with the mob you are looking at, for experience levels. Version 0.7.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-## Build and install
+Install: put `rics-rinnegan-swap-0.7.0-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
-1. Extract the ZIP and open the `rics_rinnegan_swap` directory containing `settings.gradle`. Install a JDK 25 and point `JAVA_HOME` to it. The first build needs access to Gradle, Fabric and Mojang dependency repositories.
-2. From PowerShell run `.\gradlew.bat clean build`. On Linux or macOS run `sh gradlew clean build`. The wrapper selects Gradle 9.8.2. The project pins Fabric Loom 1.19.7, Loader 0.20.1 and Fabric API 0.169.0+26.3.
-3. Install `build/libs/rics-rinnegan-swap-0.6.1-fabric-26.3.jar` on both client and server with Fabric API. Keep one Rinnegan Swap JAR per installation. Remove the legacy Rinnegun datapack and disable its resource pack. Restart both sides.
-4. Search JEI for `@rics_rinnegan_swap` or open Tools & Utilities in creative. To isolate registration from recipe or JEI issues, use `/give @s rics_rinnegan_swap:eye 4` and `/give @s rics_rinnegan_swap:overpowered_eye`.
+## How to use
 
-## Player contract
+### Items
 
-| Item | Shapeless recipe | Survival behavior |
-| --- | --- | --- |
-| Rinnegan Swap (standard) | Eye of Ender, popped chorus fruit, echo shard → 4 | Purple rinnegan texture. Stacks to 16. A successful swap consumes one eye and the quoted levels. |
-| Rinnesharingan Swap (overpowered) | Eye of Ender, popped chorus fruit, recovery compass, two dragon eggs, two nether stars → 1 | Purple rinnegan with a ring of nine tomoe. Stacks to one, has an enchantment glint, and spends only the quoted levels. |
+There are two items. Both are used with right-click while held in the main hand.
 
-Hold an eye in the main hand and look at any part of a mob's hitbox. The action bar refreshes every five ticks with the mob’s name, its straight-line distance rounded up to whole blocks, and the level cost. The swap works up to the maximum distance, measured in a straight line (default 100 blocks). Targets between the maximum distance and 1.5 times that distance still show the name and a red "Too far, swap not possible" message, and nothing happens on right-click. The cost is the straight-line distance divided by the maximum distance times the maximum cost (default 30 levels), rounded down, never below 3 levels and never above the maximum cost, so every cost lies in (2, max cost]. Right-click recomputes eligibility. Survival requires at most half maximum health and enough experience levels. Health takes priority when both checks fail. The Ender Dragon, Wither and Warden are excluded in survival. Creative allows those bosses, bypasses health and cost, and preserves either item. Both modes use the same range and line-of-sight rules. The mob list is explicit, so new or modded types need tag entries.
+**Rinnegan Swap** stacks to 16 and one is used up by every successful swap. Craft it shapeless from an Eye of Ender, popped chorus fruit and an echo shard. The recipe gives 4.
 
-A successful exchange preserves exact XYZ endpoints. Enderman teleport sounds and portal bursts play at both ends, with a portal-particle line between them. The standard eye also plays its break sound in creative. A failed exchange should spend nothing and starts no cooldown. After a successful swap in survival, both eyes share a cooldown (default 5 seconds, set in the config screen, 0 turns it off) shown as the grey overlay on the items, like ender pearls. While it runs, right-click does nothing. Creative has no cooldown.
+![Recipe of the Rinnegan Swap](docs/images/eye-recipe.png)
 
-## Design decisions and code locations
+**Rinnesharingan Swap** stacks to 1, has an enchantment glint and is never used up. Craft it shapeless from an Eye of Ender, popped chorus fruit, a recovery compass, two dragon eggs and two nether stars.
 
-Paths below are relative to `src/main`. Game functions are under `resources/data/rics_rinnegan_swap/function/`.
+![Recipe of the Rinnesharingan Swap](docs/images/overpowered_eye-recipe.png)
 
-| Change | Start here | Reason or constraint |
-| --- | --- | --- |
-| Item identity, stack size, glint, migration | `java/dev/rics/rinnegan_swap/RinneganSwap.java` | Registry IDs let JEI discover actual items. A long-use consumable component drives the vanilla using-item advancement. Every 20 ticks, carried amethyst shards marked with legacy custom data are converted. The reusable flag selects the purple eye. Counts and unrelated component overrides/custom data survive. Chest contents convert after entering a player inventory. |
-| Art, translation, crafting | `resources/assets/rics_rinnegan_swap/`, `resources/data/rics_rinnegan_swap/recipe/`, `tools/make_textures.ps1` | Both textures are 16×16 PNGs generated by `tools/make_textures.ps1`. Item definitions, models, translation keys and recipes use the registered item paths. |
-| Input and overlay | `tick`, `preview_tick`, `use`, `cast`, `feedback`, `clear` | Preview and click share the same cast. Only an actual use sets the execution flag. A three-tick per-player hold guard suppresses repeats. The HUD tag tracks who needs the overlay cleared. |
-| Range and visibility | `scan`, `trace`, `ray`, `ray_hit`, `resources/data/rics_rinnegan_swap/tags/` | The ray advances from the eyes in quarter-block steps through the passable-block tag in loaded chunks. In each cell the mob test runs before the block test, so a mob standing in a cell with a partial block is still found. The tag lets the ray through everything that is not a full solid cube: air, fluids including lava, plants, flowers, torches, signs, rails, carpets, slabs, stairs, fences, walls, doors, trapdoors, panes, bars, beds and similar (the vanilla tags plus a list of ids marked not required). Full blocks such as stone, glass and leaves still block. At each step an entity is hit when its hitbox, inflated by 0.125 block, contains the sample point. That is tested exactly by intersecting two unit probe boxes (one just below and one just above the point) with the hitbox. The inflation equals the worst-case gap between samples, so any hitbox crossed by the ray is detected, including thin or small mobs. The first entity along the ray wins. The final distance check uses entity positions. Both preview and swap use the same limit. |
-| Config and pricing | `java/dev/rics/rinnegan_swap/RinneganSwapConfig.java`, `RinneganSwapConfigScreen.java`, `RinneganSwapModMenu.java`, functions `check_target`, `too_far`, `distance`, `survival_quote`, `charge` | The config lives in `config/rics_rinnegan_swap.json` (`max_distance` 1–256, `max_cost` 3–1000). It is read at mod init and at server start, then copied into the command storage `rics_rinnegan_swap:config` together with `scan_distance` (1.5 times the maximum distance, rounded up). `scan` and `trace` look for targets up to `scan_distance`. `check_target` compares the straight-line distance with `max_distance` and calls `too_far` when it is exceeded. `distance` works in tenths of a block: it takes the absolute axis differences, computes the integer square root of the sum of squares with `sqrt` (Newton steps starting from the Manhattan sum, which is never below the true distance) and then `max_cost * distance / max_distance` rounded down, clamped to 3 through `max_cost`. `charge` removes levels and keeps progress toward the next level. |
-| Cooldown | `swap`, `java/dev/rics/rinnegan_swap/RinneganSwap.java` (`startCooldown`) | After a successful survival swap `swap` runs the command `/rics_rinnegan_swap cooldown` (permission level 2, so functions may call it). The Java handler adds the vanilla item cooldown for both eye registry ids, so the overlay shows and the server ignores right-clicks until it ends. The length is `cooldown_seconds` read from the config at that moment. |
-| Teleport and effects | `swap`, `effects`, `endpoint`, `beam`, `resources/data/rics_rinnegan_swap/item_modifier/spend.json` | Marker entities retain both starting positions. The mob moves first. If the player teleport fails, the function attempts to return the mob. Successful moves trigger effects and payment. The beam steps every 0.75 block. |
+### Aiming
 
-Configuration is no longer stored in scoreboards, and the old `ricnnegun:settings` and `rinnegun:settings` functions are gone. Open the Mod Menu entry for Ric's Rinnegan Swap to change the maximum distance, the cost at that distance and the cooldown in seconds (`cooldown_seconds`, 0 to 600). Saving writes the JSON file and, in singleplayer, applies it to the running world immediately. The screen runs on the client, so on a dedicated server edit `config/rics_rinnegan_swap.json` on the server and restart. Mod Menu is optional.
+Hold an eye and look at a mob. The action bar shows the mob's name, its straight-line distance in blocks (rounded up) and the cost in levels. The ray goes from your eyes. It passes through air, water, lava, plants, flowers, torches, signs, rails, carpets, slabs, stairs, fences, walls, doors, trapdoors, glass panes, bars and beds. Full blocks such as stone, glass and leaves block it. The mob can be hit anywhere on its body, including small mobs such as bats and silverfish.
 
-The cast shares scratch scores in `rg_work`, the `rics_rinnegan_swap:cast` storage, and temporary target and marker tags. Keep each individual cast synchronous. If a future change schedules part of a cast for another tick, isolate that state per cast first.
+### Range and cost
 
-## First verification pass
+The range is a straight line, 100 blocks by default. A target up to 1.5 times the range shows a red "Too far, swap not possible" message and right-click does nothing.
 
-1. Build with the wrapper, launch a 26.3 dedicated server and client, then check startup and reload logs for registry, tag, recipe or function errors. Confirm both models, recipes and JEI listings. Test legacy conversion with an ordinary shard and both flagged variants.
-2. At default settings, aim at a stationary eligible mob at exactly 50% health at straight-line distances of 5, 50, 70 and 100 blocks. Expect 3, 15, 21 and 30 levels. After each swap check the grey cooldown overlay on both eyes (5 seconds by default) and that right-click does nothing until it ends. Aim at a mob 120 blocks away in a straight line and expect the red too-far message and no swap. Try with one level fewer than the quote. Compare exact post-swap coordinates, item counts and levels for each variant. Aim at the head, feet, and edge of small and tall mobs, including bats and silverfish. Repeat above half health and behind a solid wall. Look away and switch hands to check HUD clearing. Open Mod Menu, change both values, save, and confirm the quotes change without restarting.
-3. In creative, test both eyes against a full-health mob and an excluded survival boss. Verify 0 levels, unchanged stacks, two endpoint effects and the connecting beam. Check the additional break sound only on the standard eye.
-4. Test simultaneous use by two players, continuous right-click, and the 256-block setting. Profile tick time with several players holding eyes before increasing the preview frequency. A full-length miss can visit over a thousand ray positions per scan.
+The cost is priced on the whole blocks the action bar shows: `cost = max(min cost, floor(max cost x blocks / max distance))`, never above the max cost. With the defaults (max distance 100, max cost 30, min cost 3), 100 blocks costs 30 levels, 50 blocks costs 15 and close mobs cost 3. A mob at 99.4 blocks is shown as 100 blocks and costs 30, because the action bar and the swap use the same calculation.
 
-Record the tested Loader, Fabric API, client/server logs and any reproduction coordinates before changing targeting math. 0.6.1 builds with Java 25 and loads on a dedicated 26.3 server. The cost function and the too-far check were exercised there with marker and zombie entities (on the headless server the 0.6.0 distance function gave 5 blocks = 3 levels, 50 = 15, 71 = 21 for a 30/40/50 offset, 99 = 29 for 70/70 in x and z, 100 = 30, 104 clamped to 30; the 0.5.0 too-far check was exercised with targets at 60 and 120 blocks). The 0.6.1 ray was exercised on the headless server with a marker as the source and a cow 30 blocks away: the target was found through air, poppy, fence, slab, torch, lava and glass pane, and also with the cow inside a stone cell, and it was blocked by stone, glass and leaves. The cooldown overlay (user-tested working in 0.6.0), the dark panel, the config screen, the new textures and the targeting ray are not yet playtested on a client.
+### Survival rules
 
-## Rename and test world
+The mob must be at or below half of its health, and you need enough levels. Health is checked first. The Ender Dragon, the Wither and the Warden cannot be swapped in survival. In creative mode the swap costs nothing, works on those bosses and keeps the item.
 
-The mod id changed from `ricnnegun` to `rics_rinnegan_swap` in 0.5.0. The mod does not migrate old saves. The `Mod Tests` world `Mod Testing` was checked with the one-off script `test-env/migrate-world.py` (a dry run over every region, entities and poi chunk file, plus player data, advancements and stats). It found no `ricnnegun:` strings, so nothing was rewritten. Only the stale `data/ricnnegun/command_storage.dat`, the Fabric registry map and the mod list in `level.dat` still mention the old id. They are harmless and were left alone. The script is a one-off and is not part of the mod.
+After a successful survival swap both items share a cooldown (default 5 seconds, 0 turns it off) with the grey overlay like an ender pearl. A failed swap costs nothing and starts no cooldown. Creative mode has no cooldown.
+
+The swap plays enderman teleport sounds and portal particles at both ends, with a line of particles between you and the mob.
+
+### Config screen
+
+Open Mod Menu, pick Ric's Rinnegan Swap and click the config button. Set the maximum distance (1 to 256), the cost at the maximum distance (1 to 1000), the minimum cost (1 up to the max cost) and the cooldown in seconds (0 to 600). The three example lines show the cost at 25, 50 and 100 percent of the distance with your values. Save writes the file, Defaults refills the fields and Cancel closes the screen.
+
+![Config screen](docs/images/config-screen.png)
+
+The picture was taken on a world with a minimum cost of 10.
+
+### Multiplayer
+
+Install the mod on the client and on the host. In singleplayer Save applies at once. On a multiplayer world the screen shows "World settings: only operators can save." Only operators can save, the settings are written to the config file of the world host and sent to every player, and other players get a chat line if they try. Players who join get the current values. Without the mod on the client the items are missing from the game, so every player needs it.
+
+### Controls and commands
+
+No key bindings. There are no player commands. The mod has three internal commands used by its own functions (`/rics_rinnegan_swap cooldown`, `blocks` and `cost`).
+
+## Config file
+
+`config/rics_rinnegan_swap.json`, read at start, written by the config screen.
+
+`max_distance`: default 100, 1 to 256. Range in blocks, in a straight line.
+
+`max_cost`: default 30, 1 to 1000. Levels at the maximum distance.
+
+`min_cost`: default 3, 1 up to `max_cost`. Lowest price of any swap.
+
+`cooldown_seconds`: default 5, 0 to 600.
+
+## Developer notes
+
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.7.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+
+The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
+
+Distance and price have one implementation. `RinneganSwapConfig.blocks(distance)` rounds the straight-line distance up to whole blocks and `RinneganSwapConfig.cost(blocks, maxDistance, maxCost, minCost)` is the price. The datapack reads them through the two commands `/rics_rinnegan_swap blocks <entity>` and `/rics_rinnegan_swap cost <entity>` (`check_target`). The action bar, the range check and the swap price all use these values, and so do the examples on the config screen. The range check compares the shown blocks with the range, which is the same as comparing the straight-line distance with it. The old `distance` and `sqrt` functions are gone.
+
+Aiming: `scan`, `trace`, `ray`, `ray_hit` and the tag `tags/block/ray_passable.json`. The ray advances from the eyes in quarter-block steps up to `scan_distance` (1.5 times the maximum distance). In each cell the mob test runs before the block test. The hit test intersects two unit probe boxes with the hitbox inflated by 0.125 block, so no hitbox crossed by the ray is missed.
+
+Cooldown: `swap` runs `/rics_rinnegan_swap cooldown` (permission level 2) after a survival swap. The Java handler adds the vanilla item cooldown for both item ids.
+
+Config sync: `ConfigPacket` (id `rics_rinnegan_swap:config`) is registered both ways. The server accepts it only from operators, validates it, saves the file, applies it to the command storage `rics_rinnegan_swap:config` (`max_distance`, `scan_distance`) and broadcasts it. Joining players receive the current values. The client keeps them in memory only and reloads its own file when it leaves the world.
+
+Legacy: carried amethyst shards marked with the old `rinnegun` custom data are converted into the new items every 20 ticks.
+
+Scratch scores live in the objectives `rg_work` and `rg_held`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
+
+## Test notes
+
+0.7.0, headless dedicated server (dev run) on port 25591, one real hidden client:
+
+Formula: the commands `blocks` and `cost` were run on the server with a marker as the source and markers at exact distances, with the defaults (30 / 100 / min 3): 5 blocks gives 5 blocks and 3 levels (the minimum applies), 25 gives 7, 33 gives 9, 50 gives 15, 99.4 gives 100 blocks and 30 levels, 100 gives 30. Earlier in the same release a minimum cost of 10 was also run and raised the low prices to 10. These are the same two commands the datapack uses for the action bar, the range check and the price. The too-far message was not re-run after this change.
+
+Config sync, client and server: the config screen opened on the client and showed the world values after joining. A non-operator clicking Save got the chat line "only operators can change the settings" and the file did not change. After `op` the same Save wrote the file (minimum cost 3) and the command storage kept `max_distance` 100.
+
+Performance (`tick query`, whole server, one player): 4.7 ms average (P99 9.3 ms) with the player standing without the item just after joining, 3.2 to 4.4 ms average (P99 5.1 to 7.0 ms) with the player holding the eye and the ray running every tick. The mod's own cost is below the noise of the measurement, so no separate number exists. Not measured: several players at once and the ray at the maximum distance in a loaded world.
+
+Not tested in game: the action bar and the swap with a real hand, survival rules, the legacy shard conversion, two clients at once.
+
+## License
+
+MIT, see `LICENSE`. Copyright (c) 2026 theRickestRic27. Third-party assets and code: none. The textures and the icon are original. The icon is drawn by the workspace icon script from the item texture. Minecraft's own assets are not included.

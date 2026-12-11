@@ -3,7 +3,7 @@ plugins {
 }
 
 group = 'dev.rics.rinnegan_swap'
-version = '0.6.1-fabric-26.3'
+version = '0.7.0-fabric-26.3'
 
 repositories {
     maven { url = 'https://maven.terraformersmc.com/releases/' }
@@ -19,4 +19,10 @@ dependencies {
 
 java {
     toolchain.languageVersion = JavaLanguageVersion.of(25)
+}
+
+jar {
+    from('LICENSE') {
+        rename { "${it}_rics_rinnegan_swap" }
+    }
 }

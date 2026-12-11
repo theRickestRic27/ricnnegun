@@ -2,11 +2,23 @@
   "schemaVersion": 1,
   "id": "rics_rinnegan_swap",
   "name": "Ric's Rinnegan Swap",
-  "version": "0.6.1",
+  "version": "0.7.0",
+  "description": "Swap places with the mob you are looking at, for experience levels (vibe coded)",
+  "authors": ["theRickestRic27"],
+  "license": "MIT",
+  "contact": {
+    "homepage": "https://github.com/Ric-27/rics_rinnegan_swap",
+    "sources": "https://github.com/Ric-27/rics_rinnegan_swap",
+    "issues": "https://github.com/Ric-27/rics_rinnegan_swap/issues"
+  },
+  "icon": "assets/rics_rinnegan_swap/icon.png",
   "environment": "*",
   "entrypoints": {
     "main": [
       "dev.rics.rinnegan_swap.RinneganSwap"
+    ],
+    "client": [
+      "dev.rics.rinnegan_swap.RinneganSwapClient"
     ],
     "modmenu": [
       "dev.rics.rinnegan_swap.RinneganSwapModMenu"

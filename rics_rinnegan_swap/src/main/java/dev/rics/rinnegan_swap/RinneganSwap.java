@@ -5,11 +5,17 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
+import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
+import net.minecraft.commands.arguments.EntityArgument;
 import net.minecraft.core.Registry;
 import net.minecraft.core.component.DataComponentType;
 import net.minecraft.core.component.DataComponents;
@@ -21,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -60,7 +67,6 @@ public final class RinneganSwap implements ModInitializer {
     public static void applyConfig(MinecraftServer server) {
         var tag = new CompoundTag();
         tag.putInt("max_distance", RinneganSwapConfig.maxDistance());
-        tag.putInt("max_cost", RinneganSwapConfig.maxCost());
         tag.putInt("scan_distance", RinneganSwapConfig.scanDistance());
         server.getCommandStorage().set(CONFIG_STORAGE, tag);
     }
@@ -73,6 +79,40 @@ public final class RinneganSwap implements ModInitializer {
         cooldowns.addCooldown(BuiltInRegistries.ITEM.getKey(standard), ticks);
         cooldowns.addCooldown(BuiltInRegistries.ITEM.getKey(overpowered), ticks);
         return ticks;
+    }
+
+    private static LiteralArgumentBuilder<CommandSourceStack> quote(String name, boolean price) {
+        return Commands.literal(name).then(Commands.argument("target", EntityArgument.entity()).executes(context -> {
+            var target = EntityArgument.getEntity(context, "target");
+            int blocks = RinneganSwapConfig.blocks(context.getSource().getPosition().distanceTo(target.position()));
+            return price ? RinneganSwapConfig.cost(blocks) : blocks;
+        }));
+    }
+
+    /** Operators change the settings of a multiplayer world from the config screen; the world applies, saves and shares them. */
+    private static void registerConfigSync() {
+        PayloadTypeRegistry.serverboundPlay().register(ConfigPacket.TYPE, ConfigPacket.CODEC);
+        PayloadTypeRegistry.clientboundPlay().register(ConfigPacket.TYPE, ConfigPacket.CODEC);
+        ServerPlayNetworking.registerGlobalReceiver(ConfigPacket.TYPE, (packet, context) -> {
+            var player = context.player();
+            if (!player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
+                player.sendSystemMessage(Component.literal("Ric's Rinnegan Swap: only operators can change the settings."));
+                return;
+            }
+            if (!packet.valid()) return;
+            RinneganSwapConfig.set(packet.maxDistance(), packet.maxCost(), packet.minCost(), packet.cooldownSeconds());
+            RinneganSwapConfig.save();
+            var server = context.server();
+            applyConfig(server);
+            var current = ConfigPacket.current();
+            for (var p : server.getPlayerList().getPlayers()) {
+                if (ServerPlayNetworking.canSend(p, ConfigPacket.TYPE)) ServerPlayNetworking.send(p, current);
+            }
+            player.sendSystemMessage(Component.literal("Ric's Rinnegan Swap: settings saved."));
+        });
+        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
+            if (!server.isSingleplayer()) sender.sendPacket(ConfigPacket.current());
+        });
     }
 
     static ItemStack upgrade(ItemStack stack) {
@@ -102,7 +142,12 @@ public final class RinneganSwap implements ModInitializer {
                 .then(Commands.literal("cooldown").executes(context -> {
                     var player = context.getSource().getPlayer();
                     return player == null ? 0 : startCooldown(player);
-                }))));
+                }))
+                // The datapack asks these two for the distance and the price, so the action bar, the swap and the
+                // config screen examples all use RinneganSwapConfig.blocks and RinneganSwapConfig.cost.
+                .then(quote("blocks", false))
+                .then(quote("cost", true))));
+        registerConfigSync();
         standard = register("eye", false);
         overpowered = register("overpowered_eye", true);
         CreativeModeTabEvents.modifyOutputEvent(TAB).register(output -> {
