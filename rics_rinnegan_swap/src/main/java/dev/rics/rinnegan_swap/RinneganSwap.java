@@ -68,6 +68,7 @@ public final class RinneganSwap implements ModInitializer {
         var tag = new CompoundTag();
         tag.putInt("max_distance", RinneganSwapConfig.maxDistance());
         tag.putInt("scan_distance", RinneganSwapConfig.scanDistance());
+        tag.putInt("min_cost", RinneganSwapConfig.minCost());
         tag.putInt("player_delay", RinneganSwapConfig.playerDelaySeconds() * 20);
         tag.putInt("allow_players", RinneganSwapConfig.allowPlayerSwap() ? 1 : 0);
         server.getCommandStorage().set(CONFIG_STORAGE, tag);

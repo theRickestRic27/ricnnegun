@@ -1,6 +1,6 @@
-# As the victim: they crouched.
-tellraw @s {"text":"You cancelled the swap.","color":"gray"}
-tellraw @a[tag=rg_cur] [{"selector":"@s","color":"light_purple"},{"text":" cancelled the swap by crouching.","color":"red"}]
+# As the victim: they crouched. Both see the same action bar line.
+title @s actionbar [{"text":"Swap cancelled: ","color":"red"},{"text":"","color":"gray","extra":[{"selector":"@s"},{"text":" cancelled swap"}]}]
+title @a[tag=rg_cur] actionbar [{"text":"Swap cancelled: ","color":"red"},{"text":"","color":"gray","extra":[{"selector":"@s"},{"text":" cancelled swap"}]}]
 execute as @e[tag=rg_cur,limit=1] unless entity @s[gamemode=creative] run rics_rinnegan_swap cooldown
 scoreboard players operation #p rg_work = @s rg_pair
 function rics_rinnegan_swap:untag_pair

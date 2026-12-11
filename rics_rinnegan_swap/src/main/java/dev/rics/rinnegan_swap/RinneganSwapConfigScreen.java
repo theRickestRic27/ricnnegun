@@ -161,21 +161,23 @@ final class RinneganSwapConfigScreen extends Screen {
         g.text(font, "Cost at maximum distance (levels)", left, top + 59, white, false);
         g.text(font, "Minimum cost (levels)", left, top + 85, white, false);
         g.text(font, "Cooldown (seconds, 0 = off)", left, top + 111, white, false);
-        g.text(font, "Player swap delay (s, 0 = now)", left, top + 137, white, false);
+        g.text(font, "Swap delay (seconds, 0 = now)", left, top + 137, white, false);
         g.text(font, "Allow swapping players", left, top + 163, white, false);
 
         int d = distance();
         int c = cost();
         int m = minCost();
         g.text(font, "Cost = max cost x blocks / max distance:", left, top + 182, grey, false);
-        g.text(font, sample(d, c, m, 0.25) + "   " + sample(d, c, m, 0.5) + "   " + sample(d, c, m, 1.0),
+        g.text(font, sample(d, c, m, 0.25) + "  " + sample(d, c, m, 0.5) + "  " + sample(d, c, m, 1.0),
             left + 8, top + 193, 0xffdddddd, false);
         g.text(font, remote()
             ? "World settings: only operators can save."
             : "Servers read config/rics_rinnegan_swap.json.", left, top + 205, grey, false);
     }
+
+    /** One sample with units on both numbers, short enough for three on one 260 px line. */
     private static String sample(int distance, int cost, int min, double fraction) {
         int blocks = (int) Math.round(distance * fraction);
-        return blocks + " = " + RinneganSwapConfig.cost(blocks, distance, cost, min);
+        return blocks + " bl = " + RinneganSwapConfig.cost(blocks, distance, cost, min) + " lv";
     }
 }

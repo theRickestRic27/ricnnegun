@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.8.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.9.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.8.0-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.9.0-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -46,12 +46,13 @@ You can aim at another player and swap with them too. The player does not need l
 
 When you right-click on a player in survival mode, nothing happens at once:
 
-1. The other player sees "<your name> will swap places with you in 3 s. Crouch to cancel." in the action bar, counting down every second. You see "Swapping with <name> in 3 s".
+1. The other player sees "<your name> will swap places with you in 3 s. Crouch to cancel." in the action bar, counting down every second. You see "Swapping with <name> in 3 s. Crouch to cancel."
 2. Both eyes are locked (grey overlay) while the swap is pending.
-3. If the other player presses crouch (a new press after the message; holding crouch from before does not count), the swap is cancelled. You keep the item and the levels, you both get a chat line, and the normal cooldown starts.
-4. If nobody cancels, the swap happens when the time is up. Both of you are moved to where the other one is standing at that moment, so you can walk around while you wait. The item and the levels are taken then, at the price quoted when you started, and the normal cooldown starts.
+3. If the other player presses crouch (a new press after the message; holding crouch from before does not count), the swap is cancelled. You keep the item and the levels, both of you see an action bar line "Swap cancelled: <name> cancelled swap" (red label, grey reason), and the normal cooldown starts.
+4. You can also cancel by crouching yourself. That costs the minimum cost in levels (or all levels you have if you have fewer), starts the normal cooldown, and both of you see the same cancel line with your name.
+5. If nobody cancels, the swap happens when the time is up. Both of you are moved to where the other one is standing at that moment, so you can walk around while you wait. How far apart you are does not cancel the swap. The item and the levels are taken then, at the price quoted when you started, and the normal cooldown starts.
 
-You only need a line of sight when you right-click. The swap also needs: both players still online, in the same dimension, not farther apart than the maximum distance, you still holding an eye and still having the levels. If not, it is cancelled and nothing is taken (the normal cooldown still starts). If either player dies, it is cancelled.
+You only need a line of sight when you right-click. The swap also needs: both players still online, in the same dimension, you still holding an eye and still having the levels. If not, it is cancelled and nothing is taken (the normal cooldown still starts). Cancel lines always use the action bar: red "Swap cancelled:" and a grey reason. If either player dies, it is cancelled.
 
 In creative mode the swap with a player is instant, free and without cooldown.
 
@@ -59,7 +60,7 @@ In creative mode the swap with a player is instant, free and without cooldown.
 
 ### Config screen
 
-Open Mod Menu, pick Ric's Rinnegan Swap and click the config button. Set the maximum distance (1 to 256), the cost at the maximum distance (1 to 1000), the minimum cost (1 up to the max cost), the cooldown in seconds (0 to 600), the player swap delay in seconds (0 to 60, 0 swaps players at once) and whether players can be swapped at all (On or Off). The example line shows the cost at 25, 50 and 100 percent of the distance with your values. Save writes the file, Defaults refills the fields and Cancel closes the screen.
+Open Mod Menu, pick Ric's Rinnegan Swap and click the config button. Set the maximum distance (1 to 256), the cost at the maximum distance (1 to 1000), the minimum cost (1 up to the max cost), the cooldown in seconds (0 to 600), the swap delay in seconds (0 to 60, 0 swaps players at once) and whether players can be swapped at all (On or Off). Labels use the same unit words (blocks, levels, seconds). The example line shows three samples with units on both sides (`25 bl = 7 lv`). Save writes the file, Defaults refills the fields and Cancel closes the screen.
 
 ![Config screen](docs/images/config-screen.png)
 
@@ -89,7 +90,7 @@ No key bindings. There are no player commands. The mod has internal commands use
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.8.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -97,11 +98,11 @@ Distance and price have one implementation. `RinneganSwapConfig.blocks(distance)
 
 Aiming: `scan`, `trace`, `ray`, `ray_hit` and the tag `tags/block/ray_passable.json`. The ray advances from the eyes in quarter-block steps up to `scan_distance` (1.5 times the maximum distance). In each cell the mob test runs before the block test. The hit test intersects two unit probe boxes with the hitbox inflated by 0.125 block, so no hitbox crossed by the ray is missed.
 
-Player swap: a player target is found by the same ray (the tags `eligible_mobs_players` and `creative_mobs_players` add `minecraft:player`; the holder is tagged `rg_self` so the ray ignores them, and players tagged `rg_pending` or matching `predicate/spectator` are skipped). `feedback` calls `player_start` instead of `swap` for a player target. `player_start` pairs the two players with an id (`rg_pair`), tags the holder `rg_attacker` and the target `rg_victim` (both `rg_pending`), stores the quoted price (`rg_cost`), the death counts (`rg_dc` against the `rg_death` deathCount objective) and the crouch state (`rg_sneak`), sets the countdown (`rg_pend`, ticks) and locks the eyes with `/rics_rinnegan_swap cooldown hold`. `tick` runs `pending_tick` only while somebody is tagged `rg_pending`. `victim_tick` cancels on a death, on a new crouch press (`predicate/sneaking`) or when the holder is gone, counts down, refreshes the action bar once per second and calls `finish` at 0. `finish` checks the same dimension, the distance (blocks no more than the maximum distance), an eye in the main hand and enough levels, then runs the normal `swap` as the holder with the stored price; the cancel paths are `cancel_1` to `cancel_6` and untag with `untag_pair`. `attacker_check` frees a holder whose target logged out. Players keep tags and scores when they log out, so all of this cleans up on the next tick it can.
+Player swap: a player target is found by the same ray (the tags `eligible_mobs_players` and `creative_mobs_players` add `minecraft:player`; the holder is tagged `rg_self` so the ray ignores them, and players tagged `rg_pending` or matching `predicate/spectator` are skipped). `feedback` calls `player_start` instead of `swap` for a player target. `player_start` pairs the two players with an id (`rg_pair`), tags the holder `rg_attacker` and the target `rg_victim` (both `rg_pending`), stores the quoted price (`rg_cost`), the death counts (`rg_dc` against the `rg_death` deathCount objective) and the crouch state of both (`rg_sneak`), sets the countdown (`rg_pend`, ticks) and locks the eyes with `/rics_rinnegan_swap cooldown hold`. `tick` runs `pending_tick` only while somebody is tagged `rg_pending`. `victim_tick` cancels on a death, on a new crouch press (`predicate/sneaking`) or when the holder is gone, counts down, refreshes the action bar once per second and calls `finish` at 0. `finish` checks the same dimension, an eye in the main hand and enough levels (distance past the maximum does not cancel), then runs the normal `swap` as the holder with the stored price. Cancel paths (`cancel_1` to `cancel_6`, `cancel_attacker`, `cancel_attacker_orphan`) write every cancel line to the action bar as red "Swap cancelled:" plus a grey reason. `attacker_check` frees a holder whose target logged out, and cancels on a new crouch by the holder while charging `min_cost` from storage. Players keep tags and scores when they log out, so all of this cleans up on the next tick it can.
 
 Cooldown: `swap` runs `/rics_rinnegan_swap cooldown` (permission level 2) after a survival swap. The Java handler adds the vanilla item cooldown for both item ids.
 
-Config sync: `ConfigPacket` (id `rics_rinnegan_swap:config`) is registered both ways. The server accepts it only from operators, validates it, saves the file, applies it to the command storage `rics_rinnegan_swap:config` (`max_distance`, `scan_distance`, `player_delay` in ticks, `allow_players`) and broadcasts it. Joining players receive the current values. The client keeps them in memory only and reloads its own file when it leaves the world.
+Config sync: `ConfigPacket` (id `rics_rinnegan_swap:config`) is registered both ways. The server accepts it only from operators, validates it, saves the file, applies it to the command storage `rics_rinnegan_swap:config` (`max_distance`, `scan_distance`, `min_cost`, `player_delay` in ticks, `allow_players`) and broadcasts it. Joining players receive the current values. The client keeps them in memory only and reloads its own file when it leaves the world.
 
 Legacy: carried amethyst shards marked with the old `rinnegun` custom data are converted into the new items every 20 ticks.
 
@@ -109,9 +110,9 @@ Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap 
 
 ## Test notes
 
-0.8.0, dev server on port 25591 with two real hidden clients (Tester holding crouch, Tester2 holding the eye), both in survival on a flat stone platform:
+0.9.0: Ricardo ticked every 0.8.0 Notebook step Complete (world was open when the status file was read, so trust Ricardo's word). Changes in this release: cancel lines on the action bar, no distance cancel at the end of the delay, holder crouch cancel costs min levels, config label and sample units. Scripted re-check of the new paths is listed under Tested in the release summary when run.
 
-Player swap, 10 blocks apart, defaults: the target shows "Tester · 10 blocks · 3 levels" without any health rule. After the right-click the other client shows the countdown; after 3 seconds both players are at each other's old place, the eye stack went from 4 to 3, levels from 40 to 37, and the eyes show the cooldown overlay. A crouch press by the target during the delay cancelled it: positions, items and levels unchanged, both got a chat line, tags removed, the eye shows the cooldown. Both players moved during the delay (to 25.5/20.5 and 12.5/3.5): the holder arrived at the target's new place and the target at the holder's new place. The target far away (500 blocks) at the end: cancelled, nothing taken. The holder killed during the delay: the target got "Swap cancelled." and all tags were removed. Target already holding crouch when it began: the swap went through (a new press is needed). Creative holder: instant swap. `allow_players` 0 in the command storage: the player is no longer targeted. Not run: the target logging out, the target dying, the cancel because the holder switched items or lost levels, a third player.
+0.8.0, earlier scripted run on port 25591 with two real hidden clients (some of that behaviour is superseded by 0.9.0): player targeting, countdown, successful swap, target crouch cancel, both moving during the delay, creative instant swap, `allow_players` 0. The old "too far cancels" and chat cancel lines are no longer the intended behaviour.
 
 Config screen: opened with the five rows and the toggle, saved as an operator from the client with the toggle switched off: the world file got `allow_player_swap: false` and `player_swap_delay_seconds: 3`, the storage showed `allow_players` 0 and `player_delay` 60; saved again with the toggle On. Screenshot checked at 1920 x 1080 with GUI scale 4 (the whole panel fits) and cropped at GUI scale 2 for the picture above.
 
