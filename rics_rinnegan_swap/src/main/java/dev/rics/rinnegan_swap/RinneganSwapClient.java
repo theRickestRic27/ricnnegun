@@ -13,7 +13,8 @@ public final class RinneganSwapClient implements ClientModInitializer {
     public void onInitializeClient() {
         ClientPlayNetworking.registerGlobalReceiver(ConfigPacket.TYPE, (packet, context) -> {
             if (context.client().getSingleplayerServer() != null || !packet.valid()) return;
-            RinneganSwapConfig.set(packet.maxDistance(), packet.maxCost(), packet.minCost(), packet.cooldownSeconds());
+            RinneganSwapConfig.set(packet.maxDistance(), packet.maxCost(), packet.minCost(), packet.cooldownSeconds(),
+                packet.playerDelaySeconds(), packet.allowPlayerSwap());
             fromWorld = true;
         });
         ClientPlayConnectionEvents.DISCONNECT.register((handler, client) -> {

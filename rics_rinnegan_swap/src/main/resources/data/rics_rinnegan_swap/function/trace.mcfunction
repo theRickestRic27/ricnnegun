@@ -1,4 +1,4 @@
-$execute unless entity @e[type=#$(types),distance=..$(scan),limit=1] run return 0
+$execute unless entity @e[type=#$(types),tag=!rg_self,tag=!rg_pending,predicate=!rics_rinnegan_swap:spectator,distance=..$(scan),limit=1] run return 0
 scoreboard players operation #steps rg_work = #scan rg_work
 scoreboard players operation #steps rg_work *= #4 rg_work
 scoreboard players add #steps rg_work 12

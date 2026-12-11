@@ -24,6 +24,9 @@ public final class RinneganSwapConfig {
     public static final int DEFAULT_COST = 30;
     public static final int DEFAULT_MIN_COST = 3;
     public static final int DEFAULT_COOLDOWN = 5;
+    /** Seconds the player who is swapped has to cancel (by crouching); 0 swaps players at once. */
+    public static final int DEFAULT_PLAYER_DELAY = 3;
+    public static final int MAX_PLAYER_DELAY = 60;
     public static final int MIN_DISTANCE = 1;
     public static final int MAX_DISTANCE = 256;
     /** Lowest value of the maximum and the minimum cost. */
@@ -38,6 +41,8 @@ public final class RinneganSwapConfig {
     private static volatile int maxCost = DEFAULT_COST;
     private static volatile int minCost = DEFAULT_MIN_COST;
     private static volatile int cooldownSeconds = DEFAULT_COOLDOWN;
+    private static volatile int playerDelaySeconds = DEFAULT_PLAYER_DELAY;
+    private static volatile boolean allowPlayerSwap = true;
 
     private RinneganSwapConfig() {}
 
@@ -49,25 +54,32 @@ public final class RinneganSwapConfig {
 
     public static int cooldownSeconds() { return cooldownSeconds; }
 
+    public static int playerDelaySeconds() { return playerDelaySeconds; }
+
+    public static boolean allowPlayerSwap() { return allowPlayerSwap; }
+
     /** Targets up to 1.5x the maximum distance are detected so the player can be told they are too far. */
     public static int scanDistance() { return (maxDistance * 3 + 1) / 2; }
 
     /** True when the values are inside their limits and the minimum cost does not exceed the maximum cost. */
-    public static boolean valid(int distance, int cost, int min, int cooldown) {
+    public static boolean valid(int distance, int cost, int min, int cooldown, int playerDelay) {
         return distance >= MIN_DISTANCE && distance <= MAX_DISTANCE
             && cost >= LOWEST_COST && cost <= MAX_COST
             && min >= LOWEST_COST && min <= cost
-            && cooldown >= 0 && cooldown <= MAX_COOLDOWN;
+            && cooldown >= 0 && cooldown <= MAX_COOLDOWN
+            && playerDelay >= 0 && playerDelay <= MAX_PLAYER_DELAY;
     }
 
-    public static void set(int distance, int cost, int min, int cooldown) {
+    public static void set(int distance, int cost, int min, int cooldown, int playerDelay, boolean allowPlayers) {
         maxDistance = Math.clamp(distance, MIN_DISTANCE, MAX_DISTANCE);
         maxCost = Math.clamp(cost, LOWEST_COST, MAX_COST);
         minCost = Math.clamp(min, LOWEST_COST, maxCost);
         cooldownSeconds = Math.clamp(cooldown, 0, MAX_COOLDOWN);
+        playerDelaySeconds = Math.clamp(playerDelay, 0, MAX_PLAYER_DELAY);
+        allowPlayerSwap = allowPlayers;
     }
 
-    public static void reset() { set(DEFAULT_DISTANCE, DEFAULT_COST, DEFAULT_MIN_COST, DEFAULT_COOLDOWN); }
+    public static void reset() { set(DEFAULT_DISTANCE, DEFAULT_COST, DEFAULT_MIN_COST, DEFAULT_COOLDOWN, DEFAULT_PLAYER_DELAY, true); }
 
     /** Distance shown and priced: the straight-line distance in whole blocks, rounded up (0 for the same spot). */
     public static int blocks(double distance) {
@@ -102,7 +114,9 @@ public final class RinneganSwapConfig {
             int cost = json != null && json.has("max_cost") ? json.get("max_cost").getAsInt() : DEFAULT_COST;
             int min = json != null && json.has("min_cost") ? json.get("min_cost").getAsInt() : DEFAULT_MIN_COST;
             int cooldown = json != null && json.has("cooldown_seconds") ? json.get("cooldown_seconds").getAsInt() : DEFAULT_COOLDOWN;
-            set(distance, cost, min, cooldown);
+            int delay = json != null && json.has("player_swap_delay_seconds") ? json.get("player_swap_delay_seconds").getAsInt() : DEFAULT_PLAYER_DELAY;
+            boolean allow = json == null || !json.has("allow_player_swap") || json.get("allow_player_swap").getAsBoolean();
+            set(distance, cost, min, cooldown, delay, allow);
         } catch (IOException | RuntimeException e) {
             RinneganSwap.LOGGER.warn("Could not read {}; using defaults", path, e);
             reset();
@@ -115,6 +129,8 @@ public final class RinneganSwapConfig {
         json.addProperty("max_cost", maxCost);
         json.addProperty("min_cost", minCost);
         json.addProperty("cooldown_seconds", cooldownSeconds);
+        json.addProperty("allow_player_swap", allowPlayerSwap);
+        json.addProperty("player_swap_delay_seconds", playerDelaySeconds);
         try {
             Files.writeString(file(), GSON.toJson(json) + System.lineSeparator());
         } catch (IOException e) {

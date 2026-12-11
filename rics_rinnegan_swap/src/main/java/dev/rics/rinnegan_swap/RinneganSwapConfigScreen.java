@@ -10,13 +10,16 @@ import net.minecraft.network.chat.Component;
 /** Client-side configuration screen opened from Mod Menu (layout from mod-config-screen-style.mdc). */
 final class RinneganSwapConfigScreen extends Screen {
     private static final int PANEL_WIDTH = 260;
-    private static final int CONTENT_HEIGHT = 226;
+    private static final int CONTENT_HEIGHT = 241;
 
     private final Screen parent;
     private EditBox distanceBox;
     private EditBox costBox;
     private EditBox minBox;
     private EditBox cooldownBox;
+    private EditBox delayBox;
+    private Button playersButton;
+    private boolean allowPlayers;
     private int left;
     private int top;
 
@@ -34,8 +37,14 @@ final class RinneganSwapConfigScreen extends Screen {
         costBox = field(1, 4, RinneganSwapConfig.maxCost(), "Maximum cost");
         minBox = field(2, 4, RinneganSwapConfig.minCost(), "Minimum cost");
         cooldownBox = field(3, 3, RinneganSwapConfig.cooldownSeconds(), "Cooldown");
+        delayBox = field(4, 2, RinneganSwapConfig.playerDelaySeconds(), "Player swap delay");
+        allowPlayers = RinneganSwapConfig.allowPlayerSwap();
+        playersButton = addRenderableWidget(Button.builder(playersLabel(), b -> {
+            allowPlayers = !allowPlayers;
+            b.setMessage(playersLabel());
+        }).bounds(left + PANEL_WIDTH - 70, top + 28 + 26 * 5, 70, 18).build());
 
-        int buttons = top + 204;
+        int buttons = top + 219;
         addRenderableWidget(Button.builder(Component.literal("Save"), b -> save())
             .bounds(left, buttons, 80, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Defaults"), b -> {
@@ -43,6 +52,9 @@ final class RinneganSwapConfigScreen extends Screen {
             costBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_COST));
             minBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_MIN_COST));
             cooldownBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_COOLDOWN));
+            delayBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_PLAYER_DELAY));
+            allowPlayers = true;
+            playersButton.setMessage(playersLabel());
         }).bounds(left + 90, buttons, 80, 20).build());
         addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
             .bounds(left + 180, buttons, 80, 20).build());
@@ -59,6 +71,10 @@ final class RinneganSwapConfigScreen extends Screen {
         box.setValue(Integer.toString(value));
         addRenderableWidget(box);
         return box;
+    }
+
+    private Component playersLabel() {
+        return Component.literal(allowPlayers ? "On" : "Off");
     }
 
     private static int parse(EditBox box, int fallback) {
@@ -87,6 +103,10 @@ final class RinneganSwapConfigScreen extends Screen {
         return Math.clamp(parse(cooldownBox, RinneganSwapConfig.cooldownSeconds()), 0, RinneganSwapConfig.MAX_COOLDOWN);
     }
 
+    private int playerDelay() {
+        return Math.clamp(parse(delayBox, RinneganSwapConfig.playerDelaySeconds()), 0, RinneganSwapConfig.MAX_PLAYER_DELAY);
+    }
+
     /** In a multiplayer world the values belong to the world: an operator's Save is sent to it. */
     private boolean remote() {
         return minecraft.level != null && minecraft.getSingleplayerServer() == null
@@ -95,9 +115,9 @@ final class RinneganSwapConfigScreen extends Screen {
 
     private void save() {
         if (remote()) {
-            ClientPlayNetworking.send(new ConfigPacket(distance(), cost(), minCost(), cooldown()));
+            ClientPlayNetworking.send(new ConfigPacket(distance(), cost(), minCost(), cooldown(), playerDelay(), allowPlayers));
         } else {
-            RinneganSwapConfig.set(distance(), cost(), minCost(), cooldown());
+            RinneganSwapConfig.set(distance(), cost(), minCost(), cooldown(), playerDelay(), allowPlayers);
             RinneganSwapConfig.save();
             // In singleplayer (or an open-to-LAN world) the integrated server shares this JVM, so apply it now.
             var server = minecraft.getSingleplayerServer();
@@ -141,22 +161,21 @@ final class RinneganSwapConfigScreen extends Screen {
         g.text(font, "Cost at maximum distance (levels)", left, top + 59, white, false);
         g.text(font, "Minimum cost (levels)", left, top + 85, white, false);
         g.text(font, "Cooldown (seconds, 0 = off)", left, top + 111, white, false);
+        g.text(font, "Player swap delay (s, 0 = now)", left, top + 137, white, false);
+        g.text(font, "Allow swapping players", left, top + 163, white, false);
 
         int d = distance();
         int c = cost();
         int m = minCost();
-        g.text(font, "Cost = max cost x blocks / max distance.", left, top + 134, grey, false);
-        g.text(font, "Examples with these values:", left, top + 148, white, false);
-        g.text(font, sample(d, c, m, 0.25), left + 8, top + 159, 0xffdddddd, false);
-        g.text(font, sample(d, c, m, 0.5), left + 8, top + 170, 0xffdddddd, false);
-        g.text(font, sample(d, c, m, 1.0), left + 8, top + 181, 0xffdddddd, false);
+        g.text(font, "Cost = max cost x blocks / max distance:", left, top + 182, grey, false);
+        g.text(font, sample(d, c, m, 0.25) + "   " + sample(d, c, m, 0.5) + "   " + sample(d, c, m, 1.0),
+            left + 8, top + 193, 0xffdddddd, false);
         g.text(font, remote()
             ? "World settings: only operators can save."
-            : "Servers read config/rics_rinnegan_swap.json.", left, top + 193, grey, false);
+            : "Servers read config/rics_rinnegan_swap.json.", left, top + 205, grey, false);
     }
-
     private static String sample(int distance, int cost, int min, double fraction) {
         int blocks = (int) Math.round(distance * fraction);
-        return blocks + " blocks = " + RinneganSwapConfig.cost(blocks, distance, cost, min) + " lvl";
+        return blocks + " = " + RinneganSwapConfig.cost(blocks, distance, cost, min);
     }
 }

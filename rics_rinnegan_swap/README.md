@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob you are looking at, for experience levels. Version 0.7.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.8.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.7.0-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.8.0-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -40,21 +40,36 @@ After a successful survival swap both items share a cooldown (default 5 seconds,
 
 The swap plays enderman teleport sounds and portal particles at both ends, with a line of particles between you and the mob.
 
+### Swapping with players
+
+You can aim at another player and swap with them too. The player does not need low health. The Ender Dragon rule and the half-health rule only apply to mobs. Spectators cannot be targeted, and neither can a player who is already part of a pending swap.
+
+When you right-click on a player in survival mode, nothing happens at once:
+
+1. The other player sees "<your name> will swap places with you in 3 s. Crouch to cancel." in the action bar, counting down every second. You see "Swapping with <name> in 3 s".
+2. Both eyes are locked (grey overlay) while the swap is pending.
+3. If the other player presses crouch (a new press after the message; holding crouch from before does not count), the swap is cancelled. You keep the item and the levels, you both get a chat line, and the normal cooldown starts.
+4. If nobody cancels, the swap happens when the time is up. Both of you are moved to where the other one is standing at that moment, so you can walk around while you wait. The item and the levels are taken then, at the price quoted when you started, and the normal cooldown starts.
+
+You only need a line of sight when you right-click. The swap also needs: both players still online, in the same dimension, not farther apart than the maximum distance, you still holding an eye and still having the levels. If not, it is cancelled and nothing is taken (the normal cooldown still starts). If either player dies, it is cancelled.
+
+In creative mode the swap with a player is instant, free and without cooldown.
+
+![The notice the other player sees](docs/images/player-swap-notice.png)
+
 ### Config screen
 
-Open Mod Menu, pick Ric's Rinnegan Swap and click the config button. Set the maximum distance (1 to 256), the cost at the maximum distance (1 to 1000), the minimum cost (1 up to the max cost) and the cooldown in seconds (0 to 600). The three example lines show the cost at 25, 50 and 100 percent of the distance with your values. Save writes the file, Defaults refills the fields and Cancel closes the screen.
+Open Mod Menu, pick Ric's Rinnegan Swap and click the config button. Set the maximum distance (1 to 256), the cost at the maximum distance (1 to 1000), the minimum cost (1 up to the max cost), the cooldown in seconds (0 to 600), the player swap delay in seconds (0 to 60, 0 swaps players at once) and whether players can be swapped at all (On or Off). The example line shows the cost at 25, 50 and 100 percent of the distance with your values. Save writes the file, Defaults refills the fields and Cancel closes the screen.
 
 ![Config screen](docs/images/config-screen.png)
 
-The picture was taken on a world with a minimum cost of 10.
-
 ### Multiplayer
 
-Install the mod on the client and on the host. In singleplayer Save applies at once. On a multiplayer world the screen shows "World settings: only operators can save." Only operators can save, the settings are written to the config file of the world host and sent to every player, and other players get a chat line if they try. Players who join get the current values. Without the mod on the client the items are missing from the game, so every player needs it.
+Install the mod on the client and on the host. In singleplayer Save applies at once. On a multiplayer world the screen shows "World settings: only operators can save." Only operators can save, the settings are written to the config file of the world host and sent to every player, and other players get a chat line if they try. Players who join get the current values. Without the mod on the client the items are missing from the game, so every player needs it. The player who gets swapped only needs the mod installed like everyone else, and needs no setting: the notice is an action bar line from the world. An operator can switch player swapping off in the config screen.
 
 ### Controls and commands
 
-No key bindings. There are no player commands. The mod has three internal commands used by its own functions (`/rics_rinnegan_swap cooldown`, `blocks` and `cost`).
+No key bindings. There are no player commands. The mod has internal commands used by its own functions (`/rics_rinnegan_swap cooldown`, `cooldown hold`, `blocks` and `cost`).
 
 ## Config file
 
@@ -68,9 +83,13 @@ No key bindings. There are no player commands. The mod has three internal comman
 
 `cooldown_seconds`: default 5, 0 to 600.
 
+`player_swap_delay_seconds`: default 3, 0 to 60. How long the other player has to cancel a player swap. 0 swaps players at once.
+
+`allow_player_swap`: default `true`. `false` makes players untargetable.
+
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.7.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.8.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -78,25 +97,29 @@ Distance and price have one implementation. `RinneganSwapConfig.blocks(distance)
 
 Aiming: `scan`, `trace`, `ray`, `ray_hit` and the tag `tags/block/ray_passable.json`. The ray advances from the eyes in quarter-block steps up to `scan_distance` (1.5 times the maximum distance). In each cell the mob test runs before the block test. The hit test intersects two unit probe boxes with the hitbox inflated by 0.125 block, so no hitbox crossed by the ray is missed.
 
+Player swap: a player target is found by the same ray (the tags `eligible_mobs_players` and `creative_mobs_players` add `minecraft:player`; the holder is tagged `rg_self` so the ray ignores them, and players tagged `rg_pending` or matching `predicate/spectator` are skipped). `feedback` calls `player_start` instead of `swap` for a player target. `player_start` pairs the two players with an id (`rg_pair`), tags the holder `rg_attacker` and the target `rg_victim` (both `rg_pending`), stores the quoted price (`rg_cost`), the death counts (`rg_dc` against the `rg_death` deathCount objective) and the crouch state (`rg_sneak`), sets the countdown (`rg_pend`, ticks) and locks the eyes with `/rics_rinnegan_swap cooldown hold`. `tick` runs `pending_tick` only while somebody is tagged `rg_pending`. `victim_tick` cancels on a death, on a new crouch press (`predicate/sneaking`) or when the holder is gone, counts down, refreshes the action bar once per second and calls `finish` at 0. `finish` checks the same dimension, the distance (blocks no more than the maximum distance), an eye in the main hand and enough levels, then runs the normal `swap` as the holder with the stored price; the cancel paths are `cancel_1` to `cancel_6` and untag with `untag_pair`. `attacker_check` frees a holder whose target logged out. Players keep tags and scores when they log out, so all of this cleans up on the next tick it can.
+
 Cooldown: `swap` runs `/rics_rinnegan_swap cooldown` (permission level 2) after a survival swap. The Java handler adds the vanilla item cooldown for both item ids.
 
-Config sync: `ConfigPacket` (id `rics_rinnegan_swap:config`) is registered both ways. The server accepts it only from operators, validates it, saves the file, applies it to the command storage `rics_rinnegan_swap:config` (`max_distance`, `scan_distance`) and broadcasts it. Joining players receive the current values. The client keeps them in memory only and reloads its own file when it leaves the world.
+Config sync: `ConfigPacket` (id `rics_rinnegan_swap:config`) is registered both ways. The server accepts it only from operators, validates it, saves the file, applies it to the command storage `rics_rinnegan_swap:config` (`max_distance`, `scan_distance`, `player_delay` in ticks, `allow_players`) and broadcasts it. Joining players receive the current values. The client keeps them in memory only and reloads its own file when it leaves the world.
 
 Legacy: carried amethyst shards marked with the old `rinnegun` custom data are converted into the new items every 20 ticks.
 
-Scratch scores live in the objectives `rg_work` and `rg_held`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
+Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap in `rg_pair`, `rg_pend`, `rg_sneak`, `rg_cost`, `rg_dc` and `rg_death`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
 
 ## Test notes
 
-0.7.0, headless dedicated server (dev run) on port 25591, one real hidden client:
+0.8.0, dev server on port 25591 with two real hidden clients (Tester holding crouch, Tester2 holding the eye), both in survival on a flat stone platform:
 
-Formula: the commands `blocks` and `cost` were run on the server with a marker as the source and markers at exact distances, with the defaults (30 / 100 / min 3): 5 blocks gives 5 blocks and 3 levels (the minimum applies), 25 gives 7, 33 gives 9, 50 gives 15, 99.4 gives 100 blocks and 30 levels, 100 gives 30. Earlier in the same release a minimum cost of 10 was also run and raised the low prices to 10. These are the same two commands the datapack uses for the action bar, the range check and the price. The too-far message was not re-run after this change.
+Player swap, 10 blocks apart, defaults: the target shows "Tester · 10 blocks · 3 levels" without any health rule. After the right-click the other client shows the countdown; after 3 seconds both players are at each other's old place, the eye stack went from 4 to 3, levels from 40 to 37, and the eyes show the cooldown overlay. A crouch press by the target during the delay cancelled it: positions, items and levels unchanged, both got a chat line, tags removed, the eye shows the cooldown. Both players moved during the delay (to 25.5/20.5 and 12.5/3.5): the holder arrived at the target's new place and the target at the holder's new place. The target far away (500 blocks) at the end: cancelled, nothing taken. The holder killed during the delay: the target got "Swap cancelled." and all tags were removed. Target already holding crouch when it began: the swap went through (a new press is needed). Creative holder: instant swap. `allow_players` 0 in the command storage: the player is no longer targeted. Not run: the target logging out, the target dying, the cancel because the holder switched items or lost levels, a third player.
 
-Config sync, client and server: the config screen opened on the client and showed the world values after joining. A non-operator clicking Save got the chat line "only operators can change the settings" and the file did not change. After `op` the same Save wrote the file (minimum cost 3) and the command storage kept `max_distance` 100.
+Config screen: opened with the five rows and the toggle, saved as an operator from the client with the toggle switched off: the world file got `allow_player_swap: false` and `player_swap_delay_seconds: 3`, the storage showed `allow_players` 0 and `player_delay` 60; saved again with the toggle On. Screenshot checked at 1920 x 1080 with GUI scale 4 (the whole panel fits) and cropped at GUI scale 2 for the picture above.
 
-Performance (`tick query`, whole server, one player): 4.7 ms average (P99 9.3 ms) with the player standing without the item just after joining, 3.2 to 4.4 ms average (P99 5.1 to 7.0 ms) with the player holding the eye and the ray running every tick. The mod's own cost is below the noise of the measurement, so no separate number exists. Not measured: several players at once and the ray at the maximum distance in a loaded world.
+Performance (`tick query`, whole server, two players both holding an eye and the ray running every tick): 3.5 to 3.8 ms average (P50 2.7 to 3.3 ms, P99 8.3 to 9.5 ms). The mod's own cost is below the noise of this measurement. The pending swap work runs only while a swap is pending. Not measured: more than two players, the ray at the maximum distance in a busy world.
 
-Not tested in game: the action bar and the swap with a real hand, survival rules, the legacy shard conversion, two clients at once.
+0.7.0 steps ticked Complete by Ricardo in the Mod Tests notebook: the cost formula at 99, 50 and 5 blocks, the minimum cost option and its limit, the config screen at GUI scale 3 and 4, a survival swap of 15 levels with the cooldown overlay, creative swaps. Earlier headless checks of the formula: the commands `blocks` and `cost` on the server with a marker as the source (defaults 30 / 100 / min 3): 5 blocks gives 3 levels, 25 gives 7, 33 gives 9, 50 gives 15, 99.4 gives 100 blocks and 30 levels, 100 gives 30.
+
+Not tested in game by a person: swapping with a player (only by the scripted clients above), the legacy shard conversion.
 
 ## License
 

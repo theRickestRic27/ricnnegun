@@ -2,9 +2,9 @@
 # The server must be running (test-env\start-server.ps1). Output: client\client.log, agent results: client\agent\agent.log
 # Launch detached:
 #   Start-Process powershell -WindowStyle Hidden -ArgumentList '-NoProfile','-ExecutionPolicy','Bypass','-File','<this file>'
-param([string]$User = 'Tester', [string]$Server = 'localhost:25591', [switch]$Show, [string]$World = '')
+param([string]$User = 'Tester', [string]$Server = 'localhost:25591', [switch]$Show, [string]$World = '', [string]$Client = 'client', [int]$Width = 854, [int]$Height = 480)
 $here = $PSScriptRoot
-$client = "$here\client"
+$client = "$here\$Client"
 $jdk = 'C:\Users\ric\.jdks\jdk-25.0.5.1+2'
 $shared = 'c:\Users\ric\Documents\dev\minecraft_mods\26.3\rics_litematica_cannon\test-env\client'
 $index = (Get-Content "$shared\asset-index.txt" -Raw).Trim()
@@ -18,7 +18,7 @@ $jvmArgs = @(
     '-cp', "$shared\libs\*", $main,
     '--username', $User, '--version', '26.3', '--gameDir', $client, '--assetsDir', "$shared\assets", '--assetIndex', $index,
     '--uuid', $uuid, '--accessToken', '0', '--clientId', '0', '--xuid', '0', '--versionType', 'release',
-    '--width', '854', '--height', '480'
+    '--width', "$Width", '--height', "$Height"
 )
 $jvmArgs += if ($World) { @('--quickPlaySingleplayer', $World) } else { @('--quickPlayMultiplayer', $Server) }
 # Headless-style: the game still needs an OpenGL window, but it is hidden as soon as it appears (no taskbar entry, no focus).

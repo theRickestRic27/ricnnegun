@@ -1,3 +1,5 @@
+scoreboard players set #player rg_work 0
+execute as @e[tag=rg_target,type=minecraft:player,limit=1] run scoreboard players set #player rg_work 1
 scoreboard players set #near rg_work 0
 execute store result score #blocks rg_work run rics_rinnegan_swap blocks @e[tag=rg_target,limit=1]
 execute if score #blocks rg_work <= #range rg_work run scoreboard players set #near rg_work 1

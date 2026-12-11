@@ -68,14 +68,28 @@ public final class RinneganSwap implements ModInitializer {
         var tag = new CompoundTag();
         tag.putInt("max_distance", RinneganSwapConfig.maxDistance());
         tag.putInt("scan_distance", RinneganSwapConfig.scanDistance());
+        tag.putInt("player_delay", RinneganSwapConfig.playerDelaySeconds() * 20);
+        tag.putInt("allow_players", RinneganSwapConfig.allowPlayerSwap() ? 1 : 0);
         server.getCommandStorage().set(CONFIG_STORAGE, tag);
     }
 
     /** Starts the shared cooldown of both eyes for a player (called by the datapack after a successful swap). */
     private static int startCooldown(ServerPlayer player) {
-        int ticks = RinneganSwapConfig.cooldownSeconds() * 20;
-        if (ticks <= 0) return 0;
+        return setCooldown(player, RinneganSwapConfig.cooldownSeconds() * 20);
+    }
+
+    /** Locks both eyes for the delay of a pending player swap (the normal cooldown starts when it ends or is cancelled). */
+    private static int holdEyes(ServerPlayer player) {
+        return setCooldown(player, RinneganSwapConfig.playerDelaySeconds() * 20);
+    }
+
+    private static int setCooldown(ServerPlayer player, int ticks) {
         var cooldowns = player.getCooldowns();
+        if (ticks <= 0) {
+            cooldowns.removeCooldown(BuiltInRegistries.ITEM.getKey(standard));
+            cooldowns.removeCooldown(BuiltInRegistries.ITEM.getKey(overpowered));
+            return 0;
+        }
         cooldowns.addCooldown(BuiltInRegistries.ITEM.getKey(standard), ticks);
         cooldowns.addCooldown(BuiltInRegistries.ITEM.getKey(overpowered), ticks);
         return ticks;
@@ -100,7 +114,8 @@ public final class RinneganSwap implements ModInitializer {
                 return;
             }
             if (!packet.valid()) return;
-            RinneganSwapConfig.set(packet.maxDistance(), packet.maxCost(), packet.minCost(), packet.cooldownSeconds());
+            RinneganSwapConfig.set(packet.maxDistance(), packet.maxCost(), packet.minCost(), packet.cooldownSeconds(),
+                packet.playerDelaySeconds(), packet.allowPlayerSwap());
             RinneganSwapConfig.save();
             var server = context.server();
             applyConfig(server);
@@ -142,7 +157,10 @@ public final class RinneganSwap implements ModInitializer {
                 .then(Commands.literal("cooldown").executes(context -> {
                     var player = context.getSource().getPlayer();
                     return player == null ? 0 : startCooldown(player);
-                }))
+                }).then(Commands.literal("hold").executes(context -> {
+                    var player = context.getSource().getPlayer();
+                    return player == null ? 0 : holdEyes(player);
+                })))
                 // The datapack asks these two for the distance and the price, so the action bar, the swap and the
                 // config screen examples all use RinneganSwapConfig.blocks and RinneganSwapConfig.cost.
                 .then(quote("blocks", false))
