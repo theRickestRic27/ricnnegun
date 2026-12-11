@@ -27,6 +27,7 @@ import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.server.permissions.PermissionSet;
 import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
@@ -60,7 +61,20 @@ public final class RinneganSwap implements ModInitializer {
         if (reusable) {
             properties.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         }
-        return Registry.register(BuiltInRegistries.ITEM, key, new Item(properties));
+        return Registry.register(BuiltInRegistries.ITEM, key, new EyeItem(properties));
+    }
+
+    /**
+     * Runs the datapack use function for a player who just right-clicked an eye.
+     * Used by {@link EyeItem} so Carpet bots that only hold use for one tick still cast.
+     */
+    static void triggerUse(ServerPlayer player) {
+        var server = player.level().getServer();
+        if (server == null) return;
+        var source = player.createCommandSourceStack()
+            .withPermission(PermissionSet.ALL_PERMISSIONS)
+            .withSuppressedOutput();
+        server.getCommands().performPrefixedCommand(source, "function rics_rinnegan_swap:use");
     }
 
     /** Copies the current configuration into the command storage read by the datapack functions. */

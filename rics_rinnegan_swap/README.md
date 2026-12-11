@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.9.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.9.1 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.9.0-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.9.1-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -72,6 +72,8 @@ Install the mod on the client and on the host. In singleplayer Save applies at o
 
 No key bindings. There are no player commands. The mod has internal commands used by its own functions (`/rics_rinnegan_swap cooldown`, `cooldown hold`, `blocks` and `cost`).
 
+Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot at the target first (`/player <name> look` / `turn`). A failed use prints `<name> · <reason>` in chat for everyone, because a bot has no action bar you can see.
+
 ## Config file
 
 `config/rics_rinnegan_swap.json`, read at start, written by the config screen.
@@ -90,7 +92,7 @@ No key bindings. There are no player commands. The mod has internal commands use
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.1-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -110,7 +112,9 @@ Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap 
 
 ## Test notes
 
-0.9.0: Ricardo ticked every 0.8.0 Notebook step Complete (world was open when the status file was read, so trust Ricardo's word). Changes in this release: cancel lines on the action bar, no distance cancel at the end of the delay, holder crouch cancel costs min levels, config label and sample units. Scripted re-check of the new paths is listed under Tested in the release summary when run.
+0.9.1: Carpet `/player <bot> use` (once) used to start and stop item use in the same tick, so the `using_item` advancement never ran and bots could not cast. Eyes now trigger the cast from `Item.use` as well. Failed uses also print `<name> · <reason>` in chat for everyone (no target, too far, low health, not enough levels, cooldown), so a bot's failure is visible without its action bar.
+
+0.9.0: Ricardo ticked every 0.8.0 Notebook step Complete (world was open when the status file was read, so trust Ricardo's word). Changes in that release: cancel lines on the action bar, no distance cancel at the end of the delay, holder crouch cancel costs min levels, config label and sample units.
 
 0.8.0, earlier scripted run on port 25591 with two real hidden clients (some of that behaviour is superseded by 0.9.0): player targeting, countdown, successful swap, target crouch cancel, both moving during the delay, creative instant swap, `allow_players` 0. The old "too far cancels" and chat cancel lines are no longer the intended behaviour.
 
