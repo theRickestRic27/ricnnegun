@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.9.6 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.10.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.9.6-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.10.0-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-0.1.0-fabric-26.3.jar` or newer) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -70,7 +70,7 @@ Install the mod on the client and on the host. In singleplayer Save applies at o
 
 ### Controls and commands
 
-**Open config:** Keypad 1 by default (SDL scancode 89; Controls category Ric's Rinnegan Swap). Same screen as Mod Menu; the world does not pause. Rebind under Controls. 0.9.6 rewrites an old GLFW binding (`key.keyboard.321`) to Keypad 1 on first tick.
+**Open config:** Keypad 1 by default (SDL scancode 89; Controls category Ric's Rinnegan Swap). Same screen as Mod Menu; the world does not pause. Rebind under Controls. An old GLFW binding (`key.keyboard.321`) is rewritten to Keypad 1 on first tick. The keybind and Mod Menu entry come from Ric's Common Lib.
 
 There are no player commands. The mod has internal commands used by its own functions (`/rics_rinnegan_swap cooldown`, `cooldown hold`, `blocks` and `cost`).
 
@@ -94,7 +94,7 @@ Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.6-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-0.1.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.10.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -106,13 +106,15 @@ Player swap: a player target is found by the same ray (the tags `eligible_mobs_p
 
 Cooldown: `swap` runs `/rics_rinnegan_swap cooldown` (permission level 2) after a survival swap. The Java handler adds the vanilla item cooldown for both item ids.
 
-Config sync: `ConfigPacket` (id `rics_rinnegan_swap:config`) is registered both ways. The server accepts it only from operators, validates it, saves the file, applies it to the command storage `rics_rinnegan_swap:config` (`max_distance`, `scan_distance`, `min_cost`, `player_delay` in ticks, `allow_players`) and broadcasts it. Joining players receive the current values. The client keeps them in memory only and reloads its own file when it leaves the world.
+Config sync: `ConfigPacket` (id `rics_rinnegan_swap:config`) is registered through Ric's Common Lib `WorldConfigSync`. Operators Save, the world validates and saves, command storage `rics_rinnegan_swap:config` is updated (`max_distance`, `scan_distance`, `min_cost`, `player_delay` in ticks, `allow_players`), then every client is pushed. Joining players on a multiplayer world receive the current values. The client keeps them in memory only and reloads its own file when it leaves the world.
 
 Legacy: carried amethyst shards marked with the old `rinnegun` custom data are converted into the new items every 20 ticks.
 
 Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap in `rg_pair`, `rg_pend`, `rg_sneak`, `rg_cost`, `rg_dc` and `rg_death`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
 
 ## Test notes
+
+0.10.0: depends on Ric's Common Lib ≥0.1.0 for config keybind, Mod Menu factories, ConfigPanelLayout (autosize) and WorldConfigSync. Local Mod Menu class removed.
 
 0.9.6: migrates a saved `key.keyboard.321` binding to Keypad 1 (SDL 89) so Controls shows Keypad 1, not the raw key name.
 

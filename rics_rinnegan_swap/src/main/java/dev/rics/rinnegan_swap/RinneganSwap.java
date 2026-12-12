@@ -3,16 +3,14 @@ package dev.rics.rinnegan_swap;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import com.mojang.brigadier.builder.LiteralArgumentBuilder;
+import dev.rics.common_lib.WorldConfigSync;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
-import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
-import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.minecraft.ChatFormatting;
-import com.mojang.brigadier.builder.LiteralArgumentBuilder;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
 import net.minecraft.commands.arguments.EntityArgument;
@@ -28,7 +26,6 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.MinecraftServer;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.permissions.PermissionSet;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.Items;
@@ -41,6 +38,8 @@ import net.minecraft.world.item.component.UseEffects;
 public final class RinneganSwap implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("rics_rinnegan_swap");
     private static final Identifier CONFIG_STORAGE = Identifier.fromNamespaceAndPath("rics_rinnegan_swap", "config");
+    /** Set while a world is running so WorldConfigSync can update command storage. */
+    private static volatile MinecraftServer activeServer;
     static Item standard;
     static Item overpowered;
     static final ResourceKey<CreativeModeTab> TAB = ResourceKey.create(
@@ -118,30 +117,29 @@ public final class RinneganSwap implements ModInitializer {
         }));
     }
 
-    /** Operators change the settings of a multiplayer world from the config screen; the world applies, saves and shares them. */
+    /** Operators change world settings from the config screen; Ric's Common Lib wires Save / JOIN push. */
     private static void registerConfigSync() {
-        PayloadTypeRegistry.serverboundPlay().register(ConfigPacket.TYPE, ConfigPacket.CODEC);
-        PayloadTypeRegistry.clientboundPlay().register(ConfigPacket.TYPE, ConfigPacket.CODEC);
-        ServerPlayNetworking.registerGlobalReceiver(ConfigPacket.TYPE, (packet, context) -> {
-            var player = context.player();
-            if (!player.permissions().hasPermission(Permissions.COMMANDS_GAMEMASTER)) {
-                player.sendSystemMessage(Component.literal("Ric's Rinnegan Swap: only operators can change the settings."));
-                return;
+        WorldConfigSync.register(ConfigPacket.TYPE, ConfigPacket.CODEC, new WorldConfigSync.Handler<>() {
+            @Override public boolean valid(ConfigPacket packet) { return packet.valid(); }
+            @Override public void applyOnWorld(ConfigPacket packet) {
+                RinneganSwapConfig.set(packet.maxDistance(), packet.maxCost(), packet.minCost(),
+                    packet.cooldownSeconds(), packet.playerDelaySeconds(), packet.allowPlayerSwap());
+                RinneganSwapConfig.save();
+                var server = activeServer;
+                if (server != null) applyConfig(server);
             }
-            if (!packet.valid()) return;
-            RinneganSwapConfig.set(packet.maxDistance(), packet.maxCost(), packet.minCost(), packet.cooldownSeconds(),
-                packet.playerDelaySeconds(), packet.allowPlayerSwap());
-            RinneganSwapConfig.save();
-            var server = context.server();
-            applyConfig(server);
-            var current = ConfigPacket.current();
-            for (var p : server.getPlayerList().getPlayers()) {
-                if (ServerPlayNetworking.canSend(p, ConfigPacket.TYPE)) ServerPlayNetworking.send(p, current);
+            @Override public ConfigPacket current() { return ConfigPacket.current(); }
+            @Override public void applyOnClient(ConfigPacket packet) {
+                RinneganSwapConfig.set(packet.maxDistance(), packet.maxCost(), packet.minCost(),
+                    packet.cooldownSeconds(), packet.playerDelaySeconds(), packet.allowPlayerSwap());
             }
-            player.sendSystemMessage(Component.literal("Ric's Rinnegan Swap: settings saved."));
-        });
-        ServerPlayConnectionEvents.JOIN.register((handler, sender, server) -> {
-            if (!server.isSingleplayer()) sender.sendPacket(ConfigPacket.current());
+            @Override public void reloadLocal() { RinneganSwapConfig.load(); }
+            @Override public String deniedMessage() {
+                return "Ric's Rinnegan Swap: only operators can change the settings.";
+            }
+            @Override public String savedMessage() {
+                return "Ric's Rinnegan Swap: settings saved.";
+            }
         });
     }
 
@@ -165,7 +163,13 @@ public final class RinneganSwap implements ModInitializer {
     public void onInitialize() {
         RinneganSwapConfig.load();
         ServerLifecycleEvents.SERVER_STARTING.register(server -> RinneganSwapConfig.load());
-        ServerLifecycleEvents.SERVER_STARTED.register(RinneganSwap::applyConfig);
+        ServerLifecycleEvents.SERVER_STARTED.register(server -> {
+            activeServer = server;
+            applyConfig(server);
+        });
+        ServerLifecycleEvents.SERVER_STOPPED.register(server -> {
+            if (activeServer == server) activeServer = null;
+        });
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("rics_rinnegan_swap")
                 .requires(Commands.hasPermission(Commands.LEVEL_GAMEMASTERS))

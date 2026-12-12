@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "rics_rinnegan_swap",
   "name": "Ric's Rinnegan Swap",
-  "version": "0.9.6",
+  "version": "0.10.0",
   "description": "Swap places with the mob or player you are looking at, for experience levels (vibe coded)",
   "authors": ["theRickestRic27"],
   "license": "MIT",
@@ -19,16 +19,14 @@
     ],
     "client": [
       "dev.rics.rinnegan_swap.RinneganSwapClient"
-    ],
-    "modmenu": [
-      "dev.rics.rinnegan_swap.RinneganSwapModMenu"
     ]
   },
   "depends": {
     "minecraft": "26.3",
     "fabricloader": ">=0.20.1",
     "fabric-api": "*",
-    "java": ">=25"
+    "java": ">=25",
+    "rics_common_lib": ">=0.1.0"
   },
   "suggests": {
     "modmenu": "*"
