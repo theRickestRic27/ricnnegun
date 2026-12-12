@@ -8,4 +8,5 @@ scoreboard objectives add rg_sneak dummy
 scoreboard objectives add rg_cost dummy
 scoreboard objectives add rg_dc dummy
 scoreboard objectives add rg_death deathCount
+scoreboard objectives add rg_hudlock dummy
 scoreboard players set #20 rg_work 20

@@ -10,9 +10,7 @@ execute if predicate rics_rinnegan_swap:sneaking if score @s rg_sneak matches 0 
 execute store success score @s rg_sneak if predicate rics_rinnegan_swap:sneaking
 scoreboard players remove @s rg_pend 1
 execute if score @s rg_pend matches ..0 run return run function rics_rinnegan_swap:finish
-scoreboard players operation #t rg_work = @s rg_pend
-scoreboard players operation #t rg_work %= #20 rg_work
-execute unless score #t rg_work matches 0 run return 0
+# Refresh the timer every tick so aim preview cannot leave a stale distance line on screen.
 scoreboard players operation #sec rg_work = @s rg_pend
 scoreboard players operation #sec rg_work /= #20 rg_work
 title @s actionbar [{"selector":"@e[tag=rg_cur,limit=1]","color":"light_purple"},{"text":" will swap places with you in ","color":"white"},{"score":{"name":"#sec","objective":"rg_work"},"color":"yellow"},{"text":" s. Crouch to cancel.","color":"white"}]

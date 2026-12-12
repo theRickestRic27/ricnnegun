@@ -1,13 +1,16 @@
 package dev.rics.rinnegan_swap;
 
+import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
-import net.minecraft.server.permissions.Permissions;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.TooltipFlag;
+import net.minecraft.world.item.component.TooltipDisplay;
 import net.minecraft.world.level.Level;
 
 /**
@@ -16,8 +19,11 @@ import net.minecraft.world.level.Level;
  * advancement never fires; calling the datapack here makes that path work.
  */
 final class EyeItem extends Item {
-    EyeItem(Properties properties) {
+    private final boolean reusable;
+
+    EyeItem(Properties properties, boolean reusable) {
         super(properties);
+        this.reusable = reusable;
     }
 
     @Override
@@ -31,6 +37,22 @@ final class EyeItem extends Item {
             RinneganSwap.triggerUse(serverPlayer);
         }
         return super.use(level, player, hand);
+    }
+
+    @Override
+    public void appendHoverText(
+        ItemStack stack,
+        TooltipContext context,
+        TooltipDisplay display,
+        Consumer<Component> tooltip,
+        TooltipFlag flag
+    ) {
+        super.appendHoverText(stack, context, display, tooltip, flag);
+        String path = reusable ? "overpowered_eye" : "eye";
+        for (int i = 1; i <= 4; i++) {
+            tooltip.accept(Component.translatable("item.rics_rinnegan_swap." + path + ".lore." + i)
+                .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)));
+        }
     }
 
     /** Failure lines go to every player's chat so a Carpet bot's result is visible without its action bar. */

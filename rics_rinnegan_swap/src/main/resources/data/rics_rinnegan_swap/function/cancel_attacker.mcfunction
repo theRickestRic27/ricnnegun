@@ -11,3 +11,6 @@ scoreboard players operation #p rg_work = @s rg_pair
 execute as @a[tag=rg_victim] if score @s rg_pair = #p rg_work run title @s actionbar [{"text":"Swap cancelled: ","color":"red"},{"text":"","color":"gray","extra":[{"selector":"@a[tag=rg_cur,limit=1]"},{"text":" cancelled swap"}]}]
 tag @s remove rg_cur
 function rics_rinnegan_swap:untag_pair
+
+function rics_rinnegan_swap:hud_lock
+execute as @a[tag=rg_victim] if score @s rg_pair = #p rg_work run function rics_rinnegan_swap:hud_lock

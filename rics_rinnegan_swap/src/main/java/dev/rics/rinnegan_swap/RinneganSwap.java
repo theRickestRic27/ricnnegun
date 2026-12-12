@@ -1,6 +1,5 @@
 package dev.rics.rinnegan_swap;
 
-import java.util.List;
 import java.util.Set;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +33,6 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.CustomData;
-import net.minecraft.world.item.component.ItemLore;
 import net.minecraft.world.item.component.UseEffects;
 
 public final class RinneganSwap implements ModInitializer {
@@ -49,33 +47,21 @@ public final class RinneganSwap implements ModInitializer {
     private static final Set<DataComponentType<?>> OLD_DEFAULTS = Set.of(
         DataComponents.ITEM_NAME, DataComponents.ITEM_MODEL, DataComponents.MAX_STACK_SIZE,
         DataComponents.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.CONSUMABLE,
-        DataComponents.USE_EFFECTS, DataComponents.CUSTOM_DATA, DataComponents.LORE);
-
-    private static Component loreLine(String key) {
-        return Component.translatable(key).withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY));
-    }
-
-    private static ItemLore loreFor(String path) {
-        return new ItemLore(List.of(
-            loreLine("item.rics_rinnegan_swap." + path + ".lore.1"),
-            loreLine("item.rics_rinnegan_swap." + path + ".lore.2"),
-            loreLine("item.rics_rinnegan_swap." + path + ".lore.3"),
-            loreLine("item.rics_rinnegan_swap." + path + ".lore.4")));
-    }
+        DataComponents.USE_EFFECTS, DataComponents.CUSTOM_DATA);
 
     private static Item register(String path, boolean reusable) {
         var key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("rics_rinnegan_swap", path));
         var properties = new Item.Properties().setId(key).stacksTo(reusable ? 1 : 16)
             .component(DataComponents.CONSUMABLE, Consumable.builder().consumeSeconds(1_000_000f)
                 .animation(ItemUseAnimation.NONE).hasConsumeParticles(false).build())
-            .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1f))
-            .component(DataComponents.LORE, loreFor(path));
+            .component(DataComponents.USE_EFFECTS, new UseEffects(true, false, 1f));
         properties.component(DataComponents.ITEM_NAME, Component.translatable("item.rics_rinnegan_swap." + path)
             .withStyle(reusable ? ChatFormatting.DARK_PURPLE : ChatFormatting.LIGHT_PURPLE));
         if (reusable) {
             properties.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
         }
-        return Registry.register(BuiltInRegistries.ITEM, key, new EyeItem(properties));
+        // Lore is drawn in EyeItem.appendHoverText (default LORE component did not show in Mod Tests).
+        return Registry.register(BuiltInRegistries.ITEM, key, new EyeItem(properties, reusable));
     }
 
     /**

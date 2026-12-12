@@ -2,3 +2,5 @@
 title @s actionbar [{"text":"Swap cancelled: ","color":"red"},{"text":"the other player left.","color":"gray"}]
 scoreboard players operation #p rg_work = @s rg_pair
 function rics_rinnegan_swap:untag_pair
+
+function rics_rinnegan_swap:hud_lock
