@@ -3,7 +3,7 @@ title @s actionbar [{"text":"Swap cancelled: ","color":"red"},{"text":"","color"
 title @a[tag=rg_cur] actionbar [{"text":"Swap cancelled: ","color":"red"},{"text":"","color":"gray","extra":[{"selector":"@s"},{"text":" cancelled swap"}]}]
 execute as @e[tag=rg_cur,limit=1] unless entity @s[gamemode=creative] run rics_rinnegan_swap cooldown
 scoreboard players operation #p rg_work = @s rg_pair
-function rics_rinnegan_swap:untag_pair
-
+# Lock both while tags still exist.
 function rics_rinnegan_swap:hud_lock
 execute as @a[tag=rg_cur] run function rics_rinnegan_swap:hud_lock
+function rics_rinnegan_swap:untag_pair

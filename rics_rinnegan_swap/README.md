@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.11.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.12.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.11.0-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-1.1.0-fabric-26.3.jar` or newer; hard depends `>=1.1.0`) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.12.0-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-1.1.0-fabric-26.3.jar` or newer; hard depends `>=1.1.0`) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -14,21 +14,21 @@ Install: put `rics-rinnegan-swap-0.11.0-fabric-26.3.jar`, **Ric's Common Lib** (
 
 There are two items. Both are used with right-click while held in the main hand.
 
-**Rinnegan Swap** stacks to 16 and one is used up by every successful swap. Craft it shapeless from an Eye of Ender, popped chorus fruit and an echo shard. The recipe gives 4. Item lore explains the swap, player delay/cancel, and cooldown.
+**Rinnegan Swap** stacks to 16 and one is used up by every successful swap. Craft it shapeless from an Eye of Ender, popped chorus fruit and an echo shard. The recipe gives 4. Lore: use item to swap places with mobs or players; costs XP levels by distance.
 
 ![Recipe of the Rinnegan Swap](docs/images/eye-recipe.png)
 
-**Rinnesharingan Swap** stacks to 1, has an enchantment glint and is never used up. Craft it shapeless from an Eye of Ender, popped chorus fruit, a recovery compass, two dragon eggs and two nether stars. Item lore states it keeps the same rules but is not consumed.
+**Rinnesharingan Swap** stacks to 1, has **64 durability** (each survival success costs 1; enchant with Unbreaking on an anvil; repair with lapis lazuli), no enchantment glint, red-to-purple texture with tomoes. Craft it shapeless from a Rinnegan Swap, a dragon egg, a nether star, a recovery compass and a lapis lazuli block. Lore: `Enchant me`.
 
 ![Recipe of the Rinnesharingan Swap](docs/images/overpowered_eye-recipe.png)
 
 ### Aiming
 
-Hold an eye and look at a mob. The action bar shows the mob's name, its straight-line distance in blocks (rounded up) and the cost in levels. The ray goes from your eyes. It passes through air, water, lava, plants, flowers, torches, signs, rails, carpets, slabs, stairs, fences, walls, doors, trapdoors, glass panes, bars and beds. Full blocks such as stone, glass and leaves block it. The mob can be hit anywhere on its body, including small mobs such as bats and silverfish.
+Hold an eye and look at a mob or player. The action bar shows `Name · Nb · -N lv · Healthy|Hurt`. The name is white. Distance, cost and health each use **green** when that field would allow a survival swap and **red** when it would fail (too far, not enough levels, or a mob above half health). Players never fail the health check, so their health stays green. The ray goes from your eyes. It passes through air, water, lava, plants, flowers, torches, signs, rails, carpets, slabs, stairs, fences, walls, doors, trapdoors, glass panes, bars and beds. Full blocks such as stone, glass and leaves block it. The mob can be hit anywhere on its body, including small mobs such as bats and silverfish.
 
 ### Range and cost
 
-The range is a straight line, 100 blocks by default. A target up to 1.5 times the range shows a red "Too far, swap not possible" message and right-click does nothing.
+The range is a straight line, 100 blocks by default. Out of range the distance field is red; right-click fails with chat `Too far, swap not possible`.
 
 The cost is priced on the whole blocks the action bar shows: `cost = max(min cost, floor(max cost x blocks / max distance))`, never above the max cost. With the defaults (max distance 100, max cost 30, min cost 3), 100 blocks costs 30 levels, 50 blocks costs 15 and close mobs cost 3. A mob at 99.4 blocks is shown as 100 blocks and costs 30, because the action bar and the swap use the same calculation.
 
@@ -36,7 +36,7 @@ The cost is priced on the whole blocks the action bar shows: `cost = max(min cos
 
 The mob must be at or below half of its health, and you need enough levels. Health is checked first. The Ender Dragon, the Wither and the Warden cannot be swapped in survival. In creative mode the swap costs nothing, works on those bosses and keeps the item.
 
-After a successful survival swap both items share a cooldown (default 5 seconds, 0 turns it off) with the grey overlay like an ender pearl. A failed swap costs nothing and starts no cooldown. Creative mode has no cooldown.
+After a successful survival swap both items share a cooldown (default 5 seconds, 0 turns it off) with the grey overlay like an ender pearl. Using an eye during cooldown prints `<item> in cooldown` in chat. A failed swap costs nothing and starts no cooldown. Creative mode has no cooldown.
 
 The swap plays enderman teleport sounds and portal particles at both ends, with a line of particles between you and the mob.
 
@@ -46,9 +46,9 @@ You can aim at another player and swap with them too. The player does not need l
 
 When you right-click on a player in survival mode, nothing happens at once:
 
-1. The other player sees "<your name> will swap places with you in 3 s. Crouch to cancel." in the action bar, counting down every second. You see "Swapping with <name> in 3 s. Crouch to cancel."
+1. The other player sees "<your name> will swap places with you in 3 s. Crouch to cancel." in the action bar, counting down every second. You see "Swapping with <name> in 3 s. Crouch to cancel (-N lv)" (N = minimum cost).
 2. Both eyes are locked (grey overlay) while the swap is pending.
-3. If the other player presses crouch (a new press after the message; holding crouch from before does not count), the swap is cancelled. You keep the item and the levels, both of you see an action bar line "Swap cancelled: <name> cancelled swap" (red label, grey reason), and the normal cooldown starts.
+3. If the other player presses crouch (a new press after the message; holding crouch from before does not count), the swap is cancelled. You keep the item and the levels, both of you see an action bar line "Swap cancelled: <name> cancelled swap" (red label, grey reason) that stays briefly so aim distance cannot wipe it, and the normal cooldown starts.
 4. You can also cancel by crouching yourself. That costs the minimum cost in levels (or all levels you have if you have fewer), starts the normal cooldown, and both of you see the same cancel line with your name.
 5. If nobody cancels, the swap happens when the time is up. The countdown leaves the action bar as soon as the timer hits 0. Both of you are moved to where the other one is standing at that moment, so you can walk around while you wait. How far apart you are does not cancel the swap. The item and the levels are taken then, at the price quoted when you started, and the normal cooldown starts.
 
@@ -90,11 +90,11 @@ Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot
 
 `player_swap_delay_seconds`: default 3, 0 to 60. How long the other player has to cancel a player swap. 0 swaps players at once.
 
-`allow_player_swap`: default `true`. `false` makes players untargetable.
+`allow_player_swap`: default `true`. `false` still lets you look at players, but the action bar and chat say `player swap is disabled` instead of treating them as in range.
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-1.1.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.11.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-1.1.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.12.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -113,6 +113,8 @@ Legacy: carried amethyst shards marked with the old `rinnegun` custom data are c
 Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap in `rg_pair`, `rg_pend`, `rg_sneak`, `rg_cost`, `rg_dc` and `rg_death`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
 
 ## Test notes
+
+0.12.0: colored aim HUD; cancel lines keep HUD lock; player-swap-disabled reason; `<item> in cooldown`; Rinnesharingan durability 64 + Unbreaking, new recipe, Center-red tomoe texture, no glint; lore shortened.
 
 0.11.0: depends on Ric's Common Lib ≥1.1.0. Config uses DigitEditBox, ConfigActionRow and JsonConfigFile; first Common Lib floor for this code line is 1.1.0 (earlier 0.10.x worked from 0.1.0). Ricardo: singleplayer release tests 1–5 passed before this migrate.
 

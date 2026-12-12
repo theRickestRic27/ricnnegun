@@ -20,10 +20,12 @@ import net.minecraft.world.level.Level;
  */
 final class EyeItem extends Item {
     private final boolean reusable;
+    private final int loreLines;
 
-    EyeItem(Properties properties, boolean reusable) {
+    EyeItem(Properties properties, boolean reusable, int loreLines) {
         super(properties);
         this.reusable = reusable;
+        this.loreLines = loreLines;
     }
 
     @Override
@@ -31,7 +33,9 @@ final class EyeItem extends Item {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             var stack = serverPlayer.getItemInHand(hand);
             if (serverPlayer.getCooldowns().isOnCooldown(stack)) {
-                announce(serverPlayer, "Eye on cooldown");
+                announce(serverPlayer, Component.empty()
+                    .append(stack.getHoverName())
+                    .append(Component.literal(" in cooldown")));
                 return InteractionResult.FAIL;
             }
             RinneganSwap.triggerUse(serverPlayer);
@@ -49,21 +53,25 @@ final class EyeItem extends Item {
     ) {
         super.appendHoverText(stack, context, display, tooltip, flag);
         String path = reusable ? "overpowered_eye" : "eye";
-        for (int i = 1; i <= 4; i++) {
+        for (int i = 1; i <= loreLines; i++) {
             tooltip.accept(Component.translatable("item.rics_rinnegan_swap." + path + ".lore." + i)
                 .withStyle(style -> style.withItalic(false).withColor(ChatFormatting.GRAY)));
         }
     }
 
     /** Failure lines go to every player's chat so a Carpet bot's result is visible without its action bar. */
-    static void announce(ServerPlayer user, String reason) {
+    static void announce(ServerPlayer user, Component reason) {
         var line = Component.empty()
             .append(user.getName().copy().withStyle(ChatFormatting.LIGHT_PURPLE))
             .append(Component.literal(" · ").withStyle(ChatFormatting.GRAY))
-            .append(Component.literal(reason).withStyle(ChatFormatting.RED));
+            .append(reason.copy().withStyle(ChatFormatting.RED));
         var server = user.level().getServer();
         if (server != null) {
             server.getPlayerList().broadcastSystemMessage(line, false);
         }
+    }
+
+    static void announce(ServerPlayer user, String reason) {
+        announce(user, Component.literal(reason));
     }
 }

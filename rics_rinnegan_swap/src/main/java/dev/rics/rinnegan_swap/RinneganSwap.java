@@ -47,7 +47,8 @@ public final class RinneganSwap implements ModInitializer {
     private static final Set<DataComponentType<?>> OLD_DEFAULTS = Set.of(
         DataComponents.ITEM_NAME, DataComponents.ITEM_MODEL, DataComponents.MAX_STACK_SIZE,
         DataComponents.ENCHANTMENT_GLINT_OVERRIDE, DataComponents.CONSUMABLE,
-        DataComponents.USE_EFFECTS, DataComponents.CUSTOM_DATA);
+        DataComponents.USE_EFFECTS, DataComponents.CUSTOM_DATA, DataComponents.MAX_DAMAGE,
+        DataComponents.DAMAGE, DataComponents.ENCHANTABLE, DataComponents.REPAIRABLE);
 
     private static Item register(String path, boolean reusable) {
         var key = ResourceKey.create(Registries.ITEM, Identifier.fromNamespaceAndPath("rics_rinnegan_swap", path));
@@ -58,10 +59,22 @@ public final class RinneganSwap implements ModInitializer {
         properties.component(DataComponents.ITEM_NAME, Component.translatable("item.rics_rinnegan_swap." + path)
             .withStyle(reusable ? ChatFormatting.DARK_PURPLE : ChatFormatting.LIGHT_PURPLE));
         if (reusable) {
-            properties.component(DataComponents.ENCHANTMENT_GLINT_OVERRIDE, true);
+            // Durability 64; Unbreaking via anvil. No forced glint.
+            properties.durability(64).enchantable(15).repairable(Items.LAPIS_LAZULI);
         }
         // Lore is drawn in EyeItem.appendHoverText (default LORE component did not show in Mod Tests).
-        return Registry.register(BuiltInRegistries.ITEM, key, new EyeItem(properties, reusable));
+        int loreLines = reusable ? 1 : 2;
+        return Registry.register(BuiltInRegistries.ITEM, key, new EyeItem(properties, reusable, loreLines));
+    }
+
+    /** One durability on a successful survival Rinnesharingan swap (datapack calls {@code wear}). */
+    private static int wearEye(ServerPlayer player) {
+        var stack = player.getMainHandItem();
+        if (!stack.is(overpowered) || !stack.isDamageableItem()) return 0;
+        var level = player.level();
+        if (!(level instanceof net.minecraft.server.level.ServerLevel serverLevel)) return 0;
+        stack.hurtAndBreak(1, serverLevel, player, broken -> {});
+        return 1;
     }
 
     /**
@@ -181,6 +194,10 @@ public final class RinneganSwap implements ModInitializer {
                     var player = context.getSource().getPlayer();
                     return player == null ? 0 : holdEyes(player);
                 })))
+                .then(Commands.literal("wear").executes(context -> {
+                    var player = context.getSource().getPlayer();
+                    return player == null ? 0 : wearEye(player);
+                }))
                 // The datapack asks these two for the distance and the price, so the action bar, the swap and the
                 // config screen examples all use RinneganSwapConfig.blocks and RinneganSwapConfig.cost.
                 .then(quote("blocks", false))
