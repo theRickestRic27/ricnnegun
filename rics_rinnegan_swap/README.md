@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.9.2 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.9.3 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.9.2-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.9.3-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -50,7 +50,7 @@ When you right-click on a player in survival mode, nothing happens at once:
 2. Both eyes are locked (grey overlay) while the swap is pending.
 3. If the other player presses crouch (a new press after the message; holding crouch from before does not count), the swap is cancelled. You keep the item and the levels, both of you see an action bar line "Swap cancelled: <name> cancelled swap" (red label, grey reason), and the normal cooldown starts.
 4. You can also cancel by crouching yourself. That costs the minimum cost in levels (or all levels you have if you have fewer), starts the normal cooldown, and both of you see the same cancel line with your name.
-5. If nobody cancels, the swap happens when the time is up. Both of you are moved to where the other one is standing at that moment, so you can walk around while you wait. How far apart you are does not cancel the swap. The item and the levels are taken then, at the price quoted when you started, and the normal cooldown starts.
+5. If nobody cancels, the swap happens when the time is up. The countdown leaves the action bar as soon as the timer hits 0. Both of you are moved to where the other one is standing at that moment, so you can walk around while you wait. How far apart you are does not cancel the swap. The item and the levels are taken then, at the price quoted when you started, and the normal cooldown starts.
 
 You only need a line of sight when you right-click. The swap also needs: both players still online, in the same dimension, you still holding an eye and still having the levels. If not, it is cancelled and nothing is taken (the normal cooldown still starts). Cancel lines always use the action bar: red "Swap cancelled:" and a grey reason. If either player dies, it is cancelled.
 
@@ -92,7 +92,7 @@ Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.2-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.3-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -111,6 +111,8 @@ Legacy: carried amethyst shards marked with the old `rinnegun` custom data are c
 Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap in `rg_pair`, `rg_pend`, `rg_sneak`, `rg_cost`, `rg_dc` and `rg_death`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
 
 ## Test notes
+
+0.9.3: countdown action bar clears for both players as soon as the delay hits 0. Ricardo validated multiplayer with a Carpet bot (everything else worked).
 
 0.9.2: mod icon restored to the larger pre-margin eye (Ricardo chose Restored).
 
