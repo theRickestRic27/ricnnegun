@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.10.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.10.1 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.10.0-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-0.1.0-fabric-26.3.jar` or newer) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.10.1-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-1.0.0-fabric-26.3.jar` or newer; `>=0.1.0` still loads) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -14,11 +14,11 @@ Install: put `rics-rinnegan-swap-0.10.0-fabric-26.3.jar`, **Ric's Common Lib** (
 
 There are two items. Both are used with right-click while held in the main hand.
 
-**Rinnegan Swap** stacks to 16 and one is used up by every successful swap. Craft it shapeless from an Eye of Ender, popped chorus fruit and an echo shard. The recipe gives 4.
+**Rinnegan Swap** stacks to 16 and one is used up by every successful swap. Craft it shapeless from an Eye of Ender, popped chorus fruit and an echo shard. The recipe gives 4. Item lore explains the swap, player delay/cancel, and cooldown.
 
 ![Recipe of the Rinnegan Swap](docs/images/eye-recipe.png)
 
-**Rinnesharingan Swap** stacks to 1, has an enchantment glint and is never used up. Craft it shapeless from an Eye of Ender, popped chorus fruit, a recovery compass, two dragon eggs and two nether stars.
+**Rinnesharingan Swap** stacks to 1, has an enchantment glint and is never used up. Craft it shapeless from an Eye of Ender, popped chorus fruit, a recovery compass, two dragon eggs and two nether stars. Item lore states it keeps the same rules but is not consumed.
 
 ![Recipe of the Rinnesharingan Swap](docs/images/overpowered_eye-recipe.png)
 
@@ -94,7 +94,7 @@ Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-0.1.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.10.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-1.0.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.10.1-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -113,6 +113,8 @@ Legacy: carried amethyst shards marked with the old `rinnegun` custom data are c
 Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap in `rg_pair`, `rg_pend`, `rg_sneak`, `rg_cost`, `rg_dc` and `rg_death`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
 
 ## Test notes
+
+0.10.1: item lore on both eyes (player cancel/move/cooldown vs mobs; Rinnesharingan not consumed). Summary splits singleplayer and multiplayer tests. Compiles against Common Lib 1.0.0.
 
 0.10.0: depends on Ric's Common Lib ≥0.1.0 for config keybind, Mod Menu factories, ConfigPanelLayout (autosize) and WorldConfigSync. Local Mod Menu class removed.
 

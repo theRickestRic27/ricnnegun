@@ -2,8 +2,8 @@
   "schemaVersion": 1,
   "id": "rics_rinnegan_swap",
   "name": "Ric's Rinnegan Swap",
-  "version": "0.10.0",
-  "description": "Swap places with the mob or player you are looking at, for experience levels (vibe coded)",
+  "version": "0.10.1",
+  "description": "use item to swap with looked at Mob or Player based on some rules (vibe coded)",
   "authors": ["theRickestRic27"],
   "license": "MIT",
   "contact": {

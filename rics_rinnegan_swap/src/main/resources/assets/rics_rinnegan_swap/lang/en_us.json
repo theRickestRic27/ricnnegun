@@ -1,6 +1,14 @@
 {
   "item.rics_rinnegan_swap.eye": "Rinnegan Swap",
+  "item.rics_rinnegan_swap.eye.lore.1": "Right-click while looking at a mob or player to swap places.",
+  "item.rics_rinnegan_swap.eye.lore.2": "Costs XP levels. Used up on a successful survival swap.",
+  "item.rics_rinnegan_swap.eye.lore.3": "Mobs need half health. Players get a delay — crouch cancels; both can move.",
+  "item.rics_rinnegan_swap.eye.lore.4": "Shared item cooldown after survival success (mobs swap at once; players wait).",
   "item.rics_rinnegan_swap.overpowered_eye": "Rinnesharingan Swap",
+  "item.rics_rinnegan_swap.overpowered_eye.lore.1": "Same swap as Rinnegan Swap, but never used up.",
+  "item.rics_rinnegan_swap.overpowered_eye.lore.2": "Right-click look target. Costs levels. Glint.",
+  "item.rics_rinnegan_swap.overpowered_eye.lore.3": "Players: delay, crouch cancels, you can move. Mobs: instant if rules pass.",
+  "item.rics_rinnegan_swap.overpowered_eye.lore.4": "Shares cooldown with the other eye after survival success.",
   "key.rics_rinnegan_swap.config": "Open Ric's Rinnegan Swap config",
   "key.category.rics_rinnegan_swap.main": "Ric's Rinnegan Swap"
 }

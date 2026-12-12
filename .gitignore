@@ -27,6 +27,9 @@ test-env/server/
 test-env/client/
 test-env/logs/
 test-env/rinnegun-inspect/
+test-env/mp-server/
+test-env/jdk-path.txt
+test-env/mp-server-OWNER.txt
 
 # Mockup scratch (extracted vanilla assets and renders)
 test-env/mockups/assets/
