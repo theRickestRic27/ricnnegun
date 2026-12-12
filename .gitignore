@@ -26,6 +26,7 @@ logs/
 test-env/server/
 test-env/client/
 test-env/logs/
+test-env/rinnegun-inspect/
 
 # Mockup scratch (extracted vanilla assets and renders)
 test-env/mockups/assets/
