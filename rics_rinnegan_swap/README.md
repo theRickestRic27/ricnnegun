@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.9.5 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.9.6 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.9.5-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.9.6-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -70,7 +70,7 @@ Install the mod on the client and on the host. In singleplayer Save applies at o
 
 ### Controls and commands
 
-**Open config:** numpad 1 by default (SDL scancode 89; Controls category Ric's Rinnegan Swap). Same screen as Mod Menu; the world does not pause. Rebind under Controls. If an older install saved the wrong key (`key.keyboard.321`), reset that binding to Numpad 1.
+**Open config:** Keypad 1 by default (SDL scancode 89; Controls category Ric's Rinnegan Swap). Same screen as Mod Menu; the world does not pause. Rebind under Controls. 0.9.6 rewrites an old GLFW binding (`key.keyboard.321`) to Keypad 1 on first tick.
 
 There are no player commands. The mod has internal commands used by its own functions (`/rics_rinnegan_swap cooldown`, `cooldown hold`, `blocks` and `cost`).
 
@@ -94,7 +94,7 @@ Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.5-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.6-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -113,6 +113,8 @@ Legacy: carried amethyst shards marked with the old `rinnegun` custom data are c
 Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap in `rg_pair`, `rg_pend`, `rg_sneak`, `rg_cost`, `rg_dc` and `rg_death`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
 
 ## Test notes
+
+0.9.6: migrates a saved `key.keyboard.321` binding to Keypad 1 (SDL 89) so Controls shows Keypad 1, not the raw key name.
 
 0.9.5: Credits for the Rinnegun datapack inspiration (author not found on public listings). Config key default fixed to SDL KP_1 = 89 (was wrong GLFW 321).
 
