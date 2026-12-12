@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.10.2 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.11.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.10.2-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-1.0.0-fabric-26.3.jar` or newer; `>=0.1.0` still loads) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.11.0-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-1.1.0-fabric-26.3.jar` or newer; hard depends `>=1.1.0`) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -94,7 +94,7 @@ Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-1.0.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.10.2-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-1.1.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.11.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -114,11 +114,13 @@ Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap 
 
 ## Test notes
 
+0.11.0: depends on Ric's Common Lib ≥1.1.0. Config uses DigitEditBox, ConfigActionRow and JsonConfigFile; first Common Lib floor for this code line is 1.1.0 (earlier 0.10.x worked from 0.1.0). Ricardo: singleplayer release tests 1–5 passed before this migrate.
+
 0.10.2: pending swap timer and fail/cancel action bars take precedence over aim distance; lore via EyeItem tooltip.
 
 0.10.1: item lore lang keys on both eyes. Summary splits singleplayer and multiplayer tests. Compiles against Common Lib 1.0.0.
 
-0.10.0: depends on Ric's Common Lib ≥0.1.0 for config keybind, Mod Menu factories, ConfigPanelLayout (autosize) and WorldConfigSync. Local Mod Menu class removed.
+0.10.0: first depended on Ric's Common Lib ≥0.1.0 for config keybind, Mod Menu factories, ConfigPanelLayout (autosize) and WorldConfigSync. Local Mod Menu class removed.
 
 0.9.6: migrates a saved `key.keyboard.321` binding to Keypad 1 (SDL 89) so Controls shows Keypad 1, not the raw key name.
 

@@ -2,16 +2,17 @@ package dev.rics.rinnegan_swap;
 
 import java.util.ArrayList;
 import java.util.List;
+import dev.rics.common_lib.ui.ConfigActionRow;
 import dev.rics.common_lib.ui.ConfigPanelLayout;
+import dev.rics.common_lib.ui.DigitEditBox;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.EditBox;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.FormattedCharSequence;
 
-/** Client-side configuration screen (Mod Menu / keybind). Panel via Ric's Common Lib. */
+/** Client-side configuration screen (Mod Menu / keybind). Panel via Ric's Common Lib 1.1+. */
 final class RinneganSwapConfigScreen extends Screen {
     private static final List<String> LABELS = List.of(
         "Maximum swap distance (blocks)",
@@ -23,11 +24,11 @@ final class RinneganSwapConfigScreen extends Screen {
 
     private final Screen parent;
     private ConfigPanelLayout.Metrics metrics;
-    private EditBox distanceBox;
-    private EditBox costBox;
-    private EditBox minBox;
-    private EditBox cooldownBox;
-    private EditBox delayBox;
+    private DigitEditBox distanceBox;
+    private DigitEditBox costBox;
+    private DigitEditBox minBox;
+    private DigitEditBox cooldownBox;
+    private DigitEditBox delayBox;
     private Button playersButton;
     private boolean allowPlayers;
     private List<FormattedCharSequence> noteLines = List.of();
@@ -42,10 +43,7 @@ final class RinneganSwapConfigScreen extends Screen {
 
     @Override
     protected void init() {
-        int saveW = ConfigPanelLayout.buttonWidth(font, "Save");
-        int defW = ConfigPanelLayout.buttonWidth(font, "Defaults");
-        int cancelW = ConfigPanelLayout.buttonWidth(font, "Cancel");
-        int rowW = ConfigPanelLayout.rowWidth(saveW, defW, cancelW);
+        int rowW = ConfigActionRow.rowWidth(font);
         int preferredW = ConfigPanelLayout.fitContentWidth(
             font, LABELS, ConfigPanelLayout.INPUT_WIDTH, 8, ConfigPanelLayout.DEFAULT_CONTENT_WIDTH, rowW);
 
@@ -62,7 +60,6 @@ final class RinneganSwapConfigScreen extends Screen {
 
         noteLines = new ArrayList<>();
         noteLines.addAll(ConfigPanelLayout.wrap(font, formula, contentW));
-        // sample line added in render from live values
         noteLines.addAll(ConfigPanelLayout.wrap(font, where, contentW));
         preferredH = 28 + 26 * 6 + ConfigPanelLayout.noteHeight(noteLines.size() + 1) + 8 + 20;
         metrics = ConfigPanelLayout.layout(width, height, preferredW, preferredH);
@@ -77,76 +74,66 @@ final class RinneganSwapConfigScreen extends Screen {
         cooldownBox = field(3, 3, RinneganSwapConfig.cooldownSeconds(), "Cooldown", bx);
         delayBox = field(4, 2, RinneganSwapConfig.playerDelaySeconds(), "Player swap delay", bx);
         allowPlayers = RinneganSwapConfig.allowPlayerSwap();
-        playersButton = addRenderableWidget(Button.builder(playersLabel(), b -> {
-            allowPlayers = !allowPlayers;
-            b.setMessage(playersLabel());
-        }).bounds(bx, top + 28 + 26 * 5, ConfigPanelLayout.INPUT_WIDTH, 18).build());
+        playersButton = addRenderableWidget(ConfigActionRow.onOffToggle(
+            bx, top + 28 + 26 * 5,
+            () -> allowPlayers,
+            v -> allowPlayers = v));
 
         int noteStart = top + 28 + 26 * 6;
         int buttons = noteStart + ConfigPanelLayout.noteHeight(noteLines.size() + 1) + 6;
-        int x = left;
-        addRenderableWidget(Button.builder(Component.literal("Save"), b -> save())
-            .bounds(x, buttons, saveW, ConfigPanelLayout.BUTTON_HEIGHT).build());
-        x += saveW + 10;
-        addRenderableWidget(Button.builder(Component.literal("Defaults"), b -> {
-            distanceBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_DISTANCE));
-            costBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_COST));
-            minBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_MIN_COST));
-            cooldownBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_COOLDOWN));
-            delayBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_PLAYER_DELAY));
-            allowPlayers = true;
-            playersButton.setMessage(playersLabel());
-        }).bounds(x, buttons, defW, ConfigPanelLayout.BUTTON_HEIGHT).build());
-        x += defW + 10;
-        addRenderableWidget(Button.builder(Component.literal("Cancel"), b -> onClose())
-            .bounds(x, buttons, cancelW, ConfigPanelLayout.BUTTON_HEIGHT).build());
+        ConfigActionRow.add(
+            this::addRenderableWidget,
+            font,
+            left,
+            buttons,
+            this::save,
+            this::defaults,
+            this::onClose);
         setInitialFocus(distanceBox);
     }
 
-    private EditBox field(int row, int maxLength, int value, String name, int bx) {
-        var box = new EditBox(font, bx, top + 28 + 26 * row, ConfigPanelLayout.INPUT_WIDTH, 18, Component.literal(name));
-        box.setMaxLength(maxLength);
-        box.setResponder(text -> {
-            String digits = text.replaceAll("\\D", "");
-            if (!digits.equals(text)) box.setValue(digits);
-        });
-        box.setValue(Integer.toString(value));
+    private DigitEditBox field(int row, int maxLength, int value, String name, int bx) {
+        DigitEditBox box = DigitEditBox.create(
+            font, bx, top + 28 + 26 * row, maxLength, value, Component.literal(name));
         addRenderableWidget(box);
         return box;
     }
 
-    private Component playersLabel() {
-        return Component.literal(allowPlayers ? "On" : "Off");
-    }
-
-    private static int parse(EditBox box, int fallback) {
-        try {
-            return Integer.parseInt(box.getValue());
-        } catch (NumberFormatException e) {
-            return fallback;
-        }
+    private void defaults() {
+        distanceBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_DISTANCE));
+        costBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_COST));
+        minBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_MIN_COST));
+        cooldownBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_COOLDOWN));
+        delayBox.setValue(Integer.toString(RinneganSwapConfig.DEFAULT_PLAYER_DELAY));
+        allowPlayers = true;
+        playersButton.setMessage(ConfigActionRow.onOffLabel(true));
     }
 
     private int distance() {
-        return Math.clamp(parse(distanceBox, RinneganSwapConfig.maxDistance()),
-            RinneganSwapConfig.MIN_DISTANCE, RinneganSwapConfig.MAX_DISTANCE);
+        return distanceBox.parseClamped(
+            RinneganSwapConfig.maxDistance(),
+            RinneganSwapConfig.MIN_DISTANCE,
+            RinneganSwapConfig.MAX_DISTANCE);
     }
 
     private int cost() {
-        return Math.clamp(parse(costBox, RinneganSwapConfig.maxCost()),
-            RinneganSwapConfig.LOWEST_COST, RinneganSwapConfig.MAX_COST);
+        return costBox.parseClamped(
+            RinneganSwapConfig.maxCost(),
+            RinneganSwapConfig.LOWEST_COST,
+            RinneganSwapConfig.MAX_COST);
     }
 
     private int minCost() {
-        return Math.clamp(parse(minBox, RinneganSwapConfig.minCost()), RinneganSwapConfig.LOWEST_COST, cost());
+        return minBox.parseClamped(RinneganSwapConfig.minCost(), RinneganSwapConfig.LOWEST_COST, cost());
     }
 
     private int cooldown() {
-        return Math.clamp(parse(cooldownBox, RinneganSwapConfig.cooldownSeconds()), 0, RinneganSwapConfig.MAX_COOLDOWN);
+        return cooldownBox.parseClamped(RinneganSwapConfig.cooldownSeconds(), 0, RinneganSwapConfig.MAX_COOLDOWN);
     }
 
     private int playerDelay() {
-        return Math.clamp(parse(delayBox, RinneganSwapConfig.playerDelaySeconds()), 0, RinneganSwapConfig.MAX_PLAYER_DELAY);
+        return delayBox.parseClamped(
+            RinneganSwapConfig.playerDelaySeconds(), 0, RinneganSwapConfig.MAX_PLAYER_DELAY);
     }
 
     /** In a multiplayer world the values belong to the world: an operator's Save is sent to it. */
