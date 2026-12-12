@@ -14,7 +14,7 @@ public final class RinneganSwapClient implements ClientModInitializer {
     /** True while the values in memory come from a multiplayer world instead of the local file. */
     static volatile boolean fromWorld;
 
-    /** Default KP_1 (321) per config-open-keybind.mdc. */
+    /** Default KP_1 = SDL scancode 89 (not GLFW 321). */
     private static KeyMapping openConfig;
 
     @Override
@@ -22,7 +22,7 @@ public final class RinneganSwapClient implements ClientModInitializer {
         openConfig = KeyMappingHelper.registerKeyMapping(new KeyMapping(
             "key.rics_rinnegan_swap.config",
             InputConstants.Type.KEYBOARD,
-            321,
+            89,
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath("rics_rinnegan_swap", "main"))));
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (openConfig.consumeClick()) {

@@ -4,9 +4,9 @@
 
 > **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.9.4 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.9.5 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.9.4-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.9.5-fabric-26.3.jar` and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -70,7 +70,7 @@ Install the mod on the client and on the host. In singleplayer Save applies at o
 
 ### Controls and commands
 
-**Open config:** numpad 1 by default (Controls category Ric's Rinnegan Swap). Same screen as Mod Menu; the world does not pause. Rebind under Controls.
+**Open config:** numpad 1 by default (SDL scancode 89; Controls category Ric's Rinnegan Swap). Same screen as Mod Menu; the world does not pause. Rebind under Controls. If an older install saved the wrong key (`key.keyboard.321`), reset that binding to Numpad 1.
 
 There are no player commands. The mod has internal commands used by its own functions (`/rics_rinnegan_swap cooldown`, `cooldown hold`, `blocks` and `cost`).
 
@@ -94,7 +94,7 @@ Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.4-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. The jar is `build/libs/rics-rinnegan-swap-0.9.5-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -114,7 +114,9 @@ Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap 
 
 ## Test notes
 
-0.9.4: config screen opens from numpad 1 (KP_1) by default; same screen as Mod Menu; category Ric's Rinnegan Swap.
+0.9.5: Credits for the Rinnegun datapack inspiration (author not found on public listings). Config key default fixed to SDL KP_1 = 89 (was wrong GLFW 321).
+
+0.9.4: config screen opens from numpad 1 by default; same screen as Mod Menu; category Ric's Rinnegan Swap.
 
 0.9.3: countdown action bar clears for both players as soon as the delay hits 0. Ricardo validated multiplayer with a Carpet bot (everything else worked).
 
@@ -134,6 +136,10 @@ Performance (`tick query`, whole server, two players both holding an eye and the
 
 Not tested in game by a person: swapping with a player (only by the scripted clients above), the legacy shard conversion.
 
+## Credits
+
+Inspired by a datapack remembered as **Rinnegun**. That pack shipped a separate resource pack and used a retextured carrot on a stick for the eye. No public listing with an author name was found (Modrinth, CurseForge, GitHub, Planet Minecraft) when this credit was written. This mod is not a copy of that pack: the registered items, recipes, textures and code here are original. If the original author is identified later, this section will name them.
+
 ## License
 
-MIT, see `LICENSE`. Copyright (c) 2026 theRickestRic27. Third-party assets and code: none. The textures and the icon are original. The icon is drawn by the workspace icon script from the item texture. Minecraft's own assets are not included.
+MIT, see `LICENSE`. Copyright (c) 2026 theRickestRic27. Third-party assets and code: none. The textures and the icon are original. The icon is drawn by the workspace icon script from the item texture. Minecraft's own assets are not included. Inspiration credit: see Credits.
