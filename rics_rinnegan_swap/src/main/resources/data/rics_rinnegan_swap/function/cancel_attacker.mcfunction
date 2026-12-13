@@ -7,8 +7,8 @@ execute unless entity @s[gamemode=creative] if score #need rg_work matches 1.. r
 execute unless entity @s[gamemode=creative] run rics_rinnegan_swap cooldown
 scoreboard players operation #p rg_work = @s rg_pair
 tag @s add rg_cur
-title @s actionbar [{"text":"Swap cancelled: ","color":"red"},{"text":"","color":"gray","extra":[{"selector":"@s"},{"text":" cancelled swap"}]}]
-execute as @a[tag=rg_victim] if score @s rg_pair = #p rg_work run title @s actionbar [{"text":"Swap cancelled: ","color":"red"},{"text":"","color":"gray","extra":[{"selector":"@a[tag=rg_cur,limit=1]"},{"text":" cancelled swap"}]}]
+title @s actionbar [{"translate":"message.rics_rinnegan_swap.cancelled","color":"red","with":[{"translate":"message.rics_rinnegan_swap.cancel.by","color":"gray","with":[{"selector":"@s"}]}]}]
+execute as @a[tag=rg_victim] if score @s rg_pair = #p rg_work run title @s actionbar [{"translate":"message.rics_rinnegan_swap.cancelled","color":"red","with":[{"translate":"message.rics_rinnegan_swap.cancel.by","color":"gray","with":[{"selector":"@a[tag=rg_cur,limit=1]"}]}]}]
 # Lock HUD before clearing pending tags so aim preview cannot wipe the cancel line.
 function rics_rinnegan_swap:hud_lock
 execute as @a[tag=rg_victim] if score @s rg_pair = #p rg_work run function rics_rinnegan_swap:hud_lock

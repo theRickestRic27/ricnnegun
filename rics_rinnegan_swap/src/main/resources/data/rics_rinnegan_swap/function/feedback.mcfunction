@@ -9,9 +9,9 @@ execute if score #near rg_work matches 0 run data modify storage rics_rinnegan_s
 data modify storage rics_rinnegan_swap:cast cost_color set value "green"
 execute if score #balance rg_work < #cost rg_work run data modify storage rics_rinnegan_swap:cast cost_color set value "red"
 
-data modify storage rics_rinnegan_swap:cast health_word set value "Hurt"
+data modify storage rics_rinnegan_swap:cast health_key set value "hurt"
 data modify storage rics_rinnegan_swap:cast health_color set value "green"
-execute if score #health rg_work > #max_health rg_work run data modify storage rics_rinnegan_swap:cast health_word set value "Healthy"
+execute if score #health rg_work > #max_health rg_work run data modify storage rics_rinnegan_swap:cast health_key set value "healthy"
 execute if score #health rg_work > #max_health rg_work run data modify storage rics_rinnegan_swap:cast health_color set value "red"
 # Players and creative: health never blocks the swap.
 execute if score #player rg_work matches 1 run data modify storage rics_rinnegan_swap:cast health_color set value "green"

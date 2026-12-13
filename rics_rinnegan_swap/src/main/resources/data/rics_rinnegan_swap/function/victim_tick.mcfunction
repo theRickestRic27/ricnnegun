@@ -14,5 +14,5 @@ execute if score @s rg_pend matches ..0 run return run function rics_rinnegan_sw
 scoreboard players operation #sec rg_work = @s rg_pend
 scoreboard players operation #sec rg_work /= #20 rg_work
 execute store result score #minc rg_work run data get storage rics_rinnegan_swap:config min_cost
-title @s actionbar [{"selector":"@e[tag=rg_cur,limit=1]","color":"light_purple"},{"text":" will swap places with you in ","color":"white"},{"score":{"name":"#sec","objective":"rg_work"},"color":"yellow"},{"text":" s. Crouch to cancel.","color":"white"}]
-title @a[tag=rg_cur,limit=1] actionbar [{"text":"Swapping with ","color":"white"},{"selector":"@s","color":"light_purple"},{"text":" in ","color":"white"},{"score":{"name":"#sec","objective":"rg_work"},"color":"yellow"},{"text":" s. Crouch to cancel (-","color":"white"},{"score":{"name":"#minc","objective":"rg_work"},"color":"white"},{"text":" lv)","color":"white"}]
+title @s actionbar [{"translate":"message.rics_rinnegan_swap.incoming","color":"white","with":[{"selector":"@e[tag=rg_cur,limit=1]","color":"light_purple"},{"score":{"name":"#sec","objective":"rg_work"},"color":"yellow"}]}]
+title @a[tag=rg_cur,limit=1] actionbar [{"translate":"message.rics_rinnegan_swap.outgoing","color":"white","with":[{"selector":"@s","color":"light_purple"},{"score":{"name":"#sec","objective":"rg_work"},"color":"yellow"},{"score":{"name":"#minc","objective":"rg_work"}}]}]

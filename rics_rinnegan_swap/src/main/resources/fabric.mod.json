@@ -2,7 +2,7 @@
   "schemaVersion": 1,
   "id": "rics_rinnegan_swap",
   "name": "Ric's Rinnegan Swap",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "use item to swap with looked at Mob or Player based on some rules (vibe coded)",
   "authors": ["theRickestRic27"],
   "license": "MIT",

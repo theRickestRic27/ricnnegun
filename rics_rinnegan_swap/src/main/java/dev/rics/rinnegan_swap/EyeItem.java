@@ -33,9 +33,8 @@ final class EyeItem extends Item {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             var stack = serverPlayer.getItemInHand(hand);
             if (serverPlayer.getCooldowns().isOnCooldown(stack)) {
-                announce(serverPlayer, Component.empty()
-                    .append(stack.getHoverName())
-                    .append(Component.literal(" in cooldown")));
+                announce(serverPlayer, Component.translatable(
+                    "message.rics_rinnegan_swap.cooldown", stack.getHoverName().getString()));
                 return InteractionResult.FAIL;
             }
             RinneganSwap.triggerUse(serverPlayer);
@@ -69,9 +68,5 @@ final class EyeItem extends Item {
         if (server != null) {
             server.getPlayerList().broadcastSystemMessage(line, false);
         }
-    }
-
-    static void announce(ServerPlayer user, String reason) {
-        announce(user, Component.literal(reason));
     }
 }

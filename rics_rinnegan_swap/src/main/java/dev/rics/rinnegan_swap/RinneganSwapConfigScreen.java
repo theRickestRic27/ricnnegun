@@ -14,13 +14,14 @@ import net.minecraft.util.FormattedCharSequence;
 
 /** Client-side configuration screen (Mod Menu / keybind). Panel via Ric's Common Lib 1.1+. */
 final class RinneganSwapConfigScreen extends Screen {
-    private static final List<String> LABELS = List.of(
-        "Maximum swap distance (blocks)",
-        "Cost at maximum distance (levels)",
-        "Minimum cost (levels)",
-        "Cooldown (seconds, 0 = off)",
-        "Swap delay (seconds, 0 = now)",
-        "Allow swapping players");
+    private static final List<String> LABEL_KEYS = List.of(
+        "gui.rics_rinnegan_swap.config.distance",
+        "gui.rics_rinnegan_swap.config.cost",
+        "gui.rics_rinnegan_swap.config.min_cost",
+        "gui.rics_rinnegan_swap.config.cooldown",
+        "gui.rics_rinnegan_swap.config.delay",
+        "gui.rics_rinnegan_swap.config.players");
+    private List<String> labels = List.of();
 
     private final Screen parent;
     private ConfigPanelLayout.Metrics metrics;
@@ -37,20 +38,22 @@ final class RinneganSwapConfigScreen extends Screen {
     private int contentW;
 
     RinneganSwapConfigScreen(Screen parent) {
-        super(Component.literal("Ric's Rinnegan Swap"));
+        super(Component.translatable("gui.rics_rinnegan_swap.config.screen"));
         this.parent = parent;
     }
 
     @Override
     protected void init() {
+        labels = new ArrayList<>(LABEL_KEYS.size());
+        for (String key : LABEL_KEYS) labels.add(Component.translatable(key).getString());
         int rowW = ConfigActionRow.rowWidth(font);
         int preferredW = ConfigPanelLayout.fitContentWidth(
-            font, LABELS, ConfigPanelLayout.INPUT_WIDTH, 8, ConfigPanelLayout.DEFAULT_CONTENT_WIDTH, rowW);
+            font, labels, ConfigPanelLayout.INPUT_WIDTH, 8, ConfigPanelLayout.DEFAULT_CONTENT_WIDTH, rowW);
 
-        String formula = "Cost = max cost x blocks / max distance:";
-        String where = remote()
-            ? "World settings: only operators can save."
-            : "Servers read config/rics_rinnegan_swap.json.";
+        String formula = Component.translatable("gui.rics_rinnegan_swap.config.formula").getString();
+        String where = Component.translatable(remote()
+            ? "gui.rics_rinnegan_swap.config.note.world"
+            : "gui.rics_rinnegan_swap.config.note.file").getString();
 
         int preferredH = 28 + 26 * 6 + 11 + 11 + 11 + 8 + 20;
         metrics = ConfigPanelLayout.layout(width, height, preferredW, preferredH);
@@ -68,11 +71,11 @@ final class RinneganSwapConfigScreen extends Screen {
         contentW = metrics.contentW();
 
         int bx = ConfigPanelLayout.inputX(left, contentW);
-        distanceBox = field(0, 3, RinneganSwapConfig.maxDistance(), "Maximum distance", bx);
-        costBox = field(1, 4, RinneganSwapConfig.maxCost(), "Maximum cost", bx);
-        minBox = field(2, 4, RinneganSwapConfig.minCost(), "Minimum cost", bx);
-        cooldownBox = field(3, 3, RinneganSwapConfig.cooldownSeconds(), "Cooldown", bx);
-        delayBox = field(4, 2, RinneganSwapConfig.playerDelaySeconds(), "Player swap delay", bx);
+        distanceBox = field(0, 3, RinneganSwapConfig.maxDistance(), "gui.rics_rinnegan_swap.config.field.distance", bx);
+        costBox = field(1, 4, RinneganSwapConfig.maxCost(), "gui.rics_rinnegan_swap.config.field.cost", bx);
+        minBox = field(2, 4, RinneganSwapConfig.minCost(), "gui.rics_rinnegan_swap.config.field.min_cost", bx);
+        cooldownBox = field(3, 3, RinneganSwapConfig.cooldownSeconds(), "gui.rics_rinnegan_swap.config.field.cooldown", bx);
+        delayBox = field(4, 2, RinneganSwapConfig.playerDelaySeconds(), "gui.rics_rinnegan_swap.config.field.delay", bx);
         allowPlayers = RinneganSwapConfig.allowPlayerSwap();
         playersButton = addRenderableWidget(ConfigActionRow.onOffToggle(
             bx, top + 28 + 26 * 5,
@@ -94,7 +97,7 @@ final class RinneganSwapConfigScreen extends Screen {
 
     private DigitEditBox field(int row, int maxLength, int value, String name, int bx) {
         DigitEditBox box = DigitEditBox.create(
-            font, bx, top + 28 + 26 * row, maxLength, value, Component.literal(name));
+            font, bx, top + 28 + 26 * row, maxLength, value, Component.translatable(name));
         addRenderableWidget(box);
         return box;
     }
@@ -175,19 +178,20 @@ final class RinneganSwapConfigScreen extends Screen {
         super.extractRenderState(g, mouseX, mouseY, delta);
         int white = 0xffffffff;
         int grey = 0xff9a9da5;
-        g.text(font, "Ric's Rinnegan Swap configuration", left, top, 0xffffdf77, false);
-        for (int i = 0; i < LABELS.size(); i++) {
-            g.text(font, LABELS.get(i), left, top + 33 + 26 * i, white, false);
+        g.text(font, Component.translatable("gui.rics_rinnegan_swap.config.heading").getString(),
+            left, top, 0xffffdf77, false);
+        for (int i = 0; i < labels.size(); i++) {
+            g.text(font, labels.get(i), left, top + 33 + 26 * i, white, false);
         }
 
         int d = distance();
         int c = cost();
         int m = minCost();
         String samples = sample(d, c, m, 0.25) + "  " + sample(d, c, m, 0.5) + "  " + sample(d, c, m, 1.0);
-        String formula = "Cost = max cost x blocks / max distance:";
-        String where = remote()
-            ? "World settings: only operators can save."
-            : "Servers read config/rics_rinnegan_swap.json.";
+        String formula = Component.translatable("gui.rics_rinnegan_swap.config.formula").getString();
+        String where = Component.translatable(remote()
+            ? "gui.rics_rinnegan_swap.config.note.world"
+            : "gui.rics_rinnegan_swap.config.note.file").getString();
 
         int y = top + 28 + 26 * 6;
         g.text(font, formula, left, y, grey, false);
@@ -203,6 +207,7 @@ final class RinneganSwapConfigScreen extends Screen {
     /** One sample with units on both numbers, short enough for three on one line. */
     private static String sample(int distance, int cost, int min, double fraction) {
         int blocks = (int) Math.round(distance * fraction);
-        return blocks + " bl = " + RinneganSwapConfig.cost(blocks, distance, cost, min) + " lv";
+        return Component.translatable("gui.rics_rinnegan_swap.config.sample",
+            blocks, RinneganSwapConfig.cost(blocks, distance, cost, min)).getString();
     }
 }
