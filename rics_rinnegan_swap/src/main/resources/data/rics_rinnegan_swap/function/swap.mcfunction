@@ -7,6 +7,7 @@ execute if score #moved_target rg_work matches 1 if score #moved_player rg_work 
 execute if score #moved_player rg_work matches 1 run function rics_rinnegan_swap:effects
 kill @e[type=minecraft:marker,tag=rg_origin,limit=1]
 kill @e[type=minecraft:marker,tag=rg_destination,limit=1]
+execute if score #moved_player rg_work matches 0 run playsound minecraft:entity.villager.no player @s ~ ~ ~ 1 1
 execute if score #moved_player rg_work matches 0 run return run tellraw @s {"translate":"message.rics_rinnegan_swap.swap_failed","color":"red"}
 execute unless entity @s[gamemode=creative] if items entity @s weapon.mainhand rics_rinnegan_swap:eye run item modify entity @s weapon.mainhand rics_rinnegan_swap:spend
 execute unless entity @s[gamemode=creative] if items entity @s weapon.mainhand rics_rinnegan_swap:overpowered_eye run rics_rinnegan_swap wear

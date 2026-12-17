@@ -1,6 +1,7 @@
 {
   "values": [
     "#rics_rinnegan_swap:eligible_mobs",
+    "#rics_rinnegan_swap:excluded_bosses",
     "minecraft:player"
   ]
 }

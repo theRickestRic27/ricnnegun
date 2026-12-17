@@ -4,6 +4,8 @@ import java.util.function.Consumer;
 import net.minecraft.ChatFormatting;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
@@ -33,6 +35,8 @@ final class EyeItem extends Item {
         if (!level.isClientSide() && player instanceof ServerPlayer serverPlayer) {
             var stack = serverPlayer.getItemInHand(hand);
             if (serverPlayer.getCooldowns().isOnCooldown(stack)) {
+                serverPlayer.level().playSound(null, serverPlayer.getX(), serverPlayer.getY(),
+                    serverPlayer.getZ(), SoundEvents.VILLAGER_NO, SoundSource.PLAYERS, 1.0f, 1.0f);
                 announce(serverPlayer, Component.translatable(
                     "message.rics_rinnegan_swap.cooldown", stack.getHoverName().getString()));
                 return InteractionResult.FAIL;

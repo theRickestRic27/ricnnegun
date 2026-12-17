@@ -21,7 +21,8 @@ execute if entity @s[gamemode=creative] run data modify storage rics_rinnegan_sw
 # Player swap disabled: show that instead of the normal aim line.
 execute if score #player rg_work matches 1 if score #players rg_work matches 0 run return run function rics_rinnegan_swap:fail_players_disabled
 
-function rics_rinnegan_swap:aim_line with storage rics_rinnegan_swap:cast
+execute if score #player rg_work matches 1 run function rics_rinnegan_swap:aim_line_player with storage rics_rinnegan_swap:cast
+execute if score #player rg_work matches 0 run function rics_rinnegan_swap:aim_line with storage rics_rinnegan_swap:cast
 
 execute if score #using rg_work matches 0 run return 0
 execute if score #near rg_work matches 0 run return run function rics_rinnegan_swap:fail_too_far_use

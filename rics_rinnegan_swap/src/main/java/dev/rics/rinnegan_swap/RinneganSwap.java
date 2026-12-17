@@ -10,6 +10,8 @@ import net.fabricmc.fabric.api.command.v2.CommandRegistrationCallback;
 import net.fabricmc.fabric.api.creativetab.v1.CreativeModeTabEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.fabricmc.fabric.api.item.v1.EnchantmentEvents;
+import net.fabricmc.fabric.api.util.TriState;
 import net.minecraft.ChatFormatting;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -34,6 +36,7 @@ import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.item.component.Consumable;
 import net.minecraft.world.item.component.CustomData;
 import net.minecraft.world.item.component.UseEffects;
+import net.minecraft.world.item.enchantment.Enchantments;
 
 public final class RinneganSwap implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("rics_rinnegan_swap");
@@ -65,6 +68,11 @@ public final class RinneganSwap implements ModInitializer {
         // Lore is drawn in EyeItem.appendHoverText (default LORE component did not show in Mod Tests).
         int loreLines = reusable ? 1 : 2;
         return Registry.register(BuiltInRegistries.ITEM, key, new EyeItem(properties, reusable, loreLines));
+    }
+
+    /** True for the reusable Rinnesharingan eye stack (used by the anvil cost mixin). */
+    public static boolean isOverpoweredEye(ItemStack stack) {
+        return overpowered != null && stack.is(overpowered);
     }
 
     /** One durability on a successful survival Rinnesharingan swap (datapack calls {@code wear}). */
@@ -205,6 +213,13 @@ public final class RinneganSwap implements ModInitializer {
         registerConfigSync();
         standard = register("eye", false);
         overpowered = register("overpowered_eye", true);
+        // Rinnesharingan accepts only Unbreaking (I/II/III) via anvil; independent of game language.
+        EnchantmentEvents.ALLOW_ENCHANTING.register((enchantment, target, context) -> {
+            if (target.is(overpowered)) {
+                return enchantment.is(Enchantments.UNBREAKING) ? TriState.TRUE : TriState.FALSE;
+            }
+            return TriState.DEFAULT;
+        });
         CreativeModeTabEvents.modifyOutputEvent(TAB).register(output -> {
             output.accept(standard);
             output.accept(overpowered);

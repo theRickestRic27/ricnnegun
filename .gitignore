@@ -37,3 +37,5 @@ test-env/mockups/*.png
 test-env/client/
 test-env/client2/
 test-env/client2/
+
+bin/

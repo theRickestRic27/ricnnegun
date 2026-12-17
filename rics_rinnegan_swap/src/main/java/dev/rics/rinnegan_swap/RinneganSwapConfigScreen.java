@@ -194,8 +194,10 @@ final class RinneganSwapConfigScreen extends Screen {
             : "gui.rics_rinnegan_swap.config.note.file").getString();
 
         int y = top + 28 + 26 * 6;
-        g.text(font, formula, left, y, grey, false);
-        y += ConfigPanelLayout.NOTE_LINE;
+        for (FormattedCharSequence line : ConfigPanelLayout.wrap(font, formula, contentW)) {
+            g.text(font, line, left, y, grey, false);
+            y += ConfigPanelLayout.NOTE_LINE;
+        }
         g.text(font, samples, left + 8, y, 0xffdddddd, false);
         y += ConfigPanelLayout.NOTE_LINE;
         for (FormattedCharSequence line : ConfigPanelLayout.wrap(font, where, contentW)) {

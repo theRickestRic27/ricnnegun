@@ -11,4 +11,8 @@ execute as @e[tag=rg_target,limit=1] store result score #health rg_work run data
 execute as @e[tag=rg_target,limit=1] store result score #max_health rg_work run attribute @s minecraft:max_health get 100000
 execute store result score #balance rg_work run experience query @s levels
 execute if entity @s[gamemode=creative] run scoreboard players set #balance rg_work 999999
+
+# Boss check: Warden, Wither, Ender Dragon, Elder Guardian cannot be swapped in survival.
+execute unless entity @s[gamemode=creative] if entity @e[tag=rg_target,type=#rics_rinnegan_swap:excluded_bosses,limit=1] run return run function rics_rinnegan_swap:fail_boss
+
 function rics_rinnegan_swap:feedback

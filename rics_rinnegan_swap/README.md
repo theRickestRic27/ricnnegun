@@ -2,7 +2,7 @@
 
 # Ric's Rinnegan Swap
 
-> **Vibe coded.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
+> **DISCLAIMER!: VIBE-CODED.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
 Swap places with the mob or player you are looking at, for experience levels. Version 0.13.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
@@ -14,11 +14,11 @@ Install: put `rics-rinnegan-swap-0.13.0-fabric-26.3.jar`, **Ric's Common Lib** (
 
 There are two items. Both are used with right-click while held in the main hand.
 
-**Rinnegan Swap** stacks to 16 and one is used up by every successful swap. Craft it shapeless from an Eye of Ender, popped chorus fruit and an echo shard. The recipe gives 4. Lore: use item to swap places with mobs or players; costs XP levels by distance.
+**Rinnegan Swap** stacks to 16 and one is used up by every successful swap. Craft it shapeless from an Eye of Ender, popped chorus fruit and an echo shard. The recipe gives 4. Lore: use item to swap places with mobs or players; cost XP levels based on distance.
 
 ![Recipe of the Rinnegan Swap](docs/images/eye-recipe.png)
 
-**Rinnesharingan Swap** stacks to 1, has **64 durability** (each survival success costs 1; enchant with Unbreaking on an anvil; repair with lapis lazuli), no enchantment glint, red-to-purple texture with tomoes. Craft it shapeless from a Rinnegan Swap, a dragon egg, a nether star, a recovery compass and a lapis lazuli block. Lore: `Enchant me`.
+**Rinnesharingan Swap** stacks to 1, has **64 durability** (each survival success costs 1; enchant with Unbreaking I/II/III on an anvil at 5/15/30 levels; repair with lapis lazuli), no enchantment glint, red-to-purple texture with tomoes. Craft it shapeless from a Rinnegan Swap, a dragon egg, a nether star, a recovery compass and a lapis lazuli block. Lore: `Apply Unbreaking to Increase Uses`.
 
 ![Recipe of the Rinnesharingan Swap](docs/images/overpowered_eye-recipe.png)
 
@@ -34,7 +34,7 @@ The cost is priced on the whole blocks the action bar shows: `cost = max(min cos
 
 ### Survival rules
 
-The mob must be at or below half of its health, and you need enough levels. Health is checked first. The Ender Dragon, the Wither and the Warden cannot be swapped in survival. In creative mode the swap costs nothing, works on those bosses and keeps the item.
+The mob must be at or below half of its health, and you need enough levels. Health is checked first. The Ender Dragon, the Wither, the Warden and the Elder Guardian cannot be swapped in survival; aiming at one shows its name with a red `boss` label. In creative mode the swap costs nothing, works on those bosses and keeps the item.
 
 After a successful survival swap both items share a cooldown (default 5 seconds, 0 turns it off) with the grey overlay like an ender pearl. Using an eye during cooldown prints `<item> in cooldown` in chat. A failed swap costs nothing and starts no cooldown. Creative mode has no cooldown.
 
@@ -42,7 +42,7 @@ The swap plays enderman teleport sounds and portal particles at both ends, with 
 
 ### Swapping with players
 
-You can aim at another player and swap with them too. The player does not need low health. The Ender Dragon rule and the half-health rule only apply to mobs. Spectators cannot be targeted, and neither can a player who is already part of a pending swap.
+You can aim at another player and swap with them too. The player does not need low health. The boss rule and the half-health rule only apply to mobs. Spectators cannot be targeted, and neither can a player who is already part of a pending swap.
 
 When you right-click on a player in survival mode, nothing happens at once:
 
@@ -114,7 +114,7 @@ Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap 
 
 ## Test notes
 
-0.13.0: Spanish (es_es) pilot. Items, config screen, aim HUD and messages now use lang keys (en_us + es_es). The Common Lib denied/saved chat lines stay English (lib sends them as literals).
+0.13.0: Spanish pilot (all es_* locales). Items, config screen, aim HUD and messages now use lang keys. Boss identification (Warden, Wither, Ender Dragon, Elder Guardian) with red `Boss` / `Jefe`; single white HUD dots; player targets hide health and trailing dot; health/too-far/levels failures are action-bar only; failed eye right-clicks play villager no sound; no-target on action bar; wrapped config formula; Mod Menu entrypoint; Unbreaking I/II/III anvil costs 5/15/30; lore wording. The Common Lib denied/saved chat lines stay English (lib sends them as literals).
 
 0.12.0: colored aim HUD; cancel lines keep HUD lock; player-swap-disabled reason; `<item> in cooldown`; Rinnesharingan durability 64 + Unbreaking, new recipe, Center-red tomoe texture, no glint; lore shortened.
 

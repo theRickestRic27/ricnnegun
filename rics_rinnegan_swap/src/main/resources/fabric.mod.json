@@ -4,12 +4,14 @@
   "name": "Ric's Rinnegan Swap",
   "version": "0.13.0",
   "description": "use item to swap with looked at Mob or Player based on some rules (vibe coded)",
-  "authors": ["theRickestRic27"],
+  "authors": [
+    "theRickestRic27"
+  ],
   "license": "MIT",
   "contact": {
-    "homepage": "https://github.com/Ric-27/rics_rinnegan_swap",
-    "sources": "https://github.com/Ric-27/rics_rinnegan_swap",
-    "issues": "https://github.com/Ric-27/rics_rinnegan_swap/issues"
+    "homepage": "https://github.com/theRickestRic27/rics_rinnegan_swap",
+    "sources": "https://github.com/theRickestRic27/rics_rinnegan_swap",
+    "issues": "https://github.com/theRickestRic27/rics_rinnegan_swap/issues"
   },
   "icon": "assets/rics_rinnegan_swap/icon.png",
   "environment": "*",
@@ -19,8 +21,14 @@
     ],
     "client": [
       "dev.rics.rinnegan_swap.RinneganSwapClient"
+    ],
+    "modmenu": [
+      "dev.rics.rinnegan_swap.RinneganSwapModMenu"
     ]
   },
+  "mixins": [
+    "rics_rinnegan_swap.mixins.json"
+  ],
   "depends": {
     "minecraft": "26.3",
     "fabricloader": ">=0.20.1",
