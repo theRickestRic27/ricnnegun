@@ -2,6 +2,10 @@
 
 All notable changes to Ric's Rinnegan Swap are listed here. Versions follow the workspace release history.
 
+## 1.0.0 (2026-12-17)
+
+First stable release, declared by Ric for the Modrinth release. No gameplay change from 0.13.1.
+
 ## 0.13.1 (2026-12-17)
 
 - Rinnesharingan Swap is no longer repairable in an anvil (Unbreaking via enchanted book still works at 5 / 15 / 30 levels).
