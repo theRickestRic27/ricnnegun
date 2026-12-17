@@ -24,19 +24,19 @@ There are two items. Both are used with right-click while held in the main hand.
 
 ### Aiming
 
-Hold an eye and look at a mob or player. The action bar shows `Name · Nb · -N lv · Healthy|Hurt`. The name is white. Distance, cost and health each use **green** when that field would allow a survival swap and **red** when it would fail (too far, not enough levels, or a mob above half health). Players never fail the health check, so their health stays green. The ray goes from your eyes. It passes through air, water, lava, plants, flowers, torches, signs, rails, carpets, slabs, stairs, fences, walls, doors, trapdoors, glass panes, bars and beds. Full blocks such as stone, glass and leaves block it. The mob can be hit anywhere on its body, including small mobs such as bats and silverfish.
+Hold an eye and look at a mob or player. For mobs the action bar shows `Name · Nb · -N lv · Healthy|Hurt`. The name is white. Distance, cost and health each use **green** when that field would allow a survival swap and **red** when it would fail (too far, not enough levels, or a mob above half health). Player targets show only `Name · Nb · -N lv` (no health status and no trailing dot). The ray goes from your eyes. It passes through air, water, lava, plants, flowers, torches, signs, rails, carpets, slabs, stairs, fences, walls, doors, trapdoors, glass panes, bars and beds. Full blocks such as stone, glass and leaves block it. The mob can be hit anywhere on its body, including small mobs such as bats and silverfish.
 
 ### Range and cost
 
-The range is a straight line, 100 blocks by default. Out of range the distance field is red; right-click fails with chat `Too far, swap not possible`.
+The range is a straight line, 100 blocks by default. Out of range the distance field is red; right-click fails with red `Too far, swap not possible` on the action bar and the villager no sound.
 
 The cost is priced on the whole blocks the action bar shows: `cost = max(min cost, floor(max cost x blocks / max distance))`, never above the max cost. With the defaults (max distance 100, max cost 30, min cost 3), 100 blocks costs 30 levels, 50 blocks costs 15 and close mobs cost 3. A mob at 99.4 blocks is shown as 100 blocks and costs 30, because the action bar and the swap use the same calculation.
 
 ### Survival rules
 
-The mob must be at or below half of its health, and you need enough levels. Health is checked first. The Ender Dragon, the Wither, the Warden and the Elder Guardian cannot be swapped in survival; aiming at one shows its name with a red `boss` label. In creative mode the swap costs nothing, works on those bosses and keeps the item.
+The mob must be at or below half of its health, and you need enough levels. Health is checked first. The Ender Dragon, the Wither, the Warden and the Elder Guardian cannot be swapped in survival; aiming at one shows its name with a red `Boss` label (`Jefe` in Spanish). In creative mode the swap costs nothing, works on those bosses and keeps the item.
 
-After a successful survival swap both items share a cooldown (default 5 seconds, 0 turns it off) with the grey overlay like an ender pearl. Using an eye during cooldown prints `<item> in cooldown` in chat. A failed swap costs nothing and starts no cooldown. Creative mode has no cooldown.
+After a successful survival swap both items share a cooldown (default 5 seconds, 0 turns it off) with the grey overlay like an ender pearl. Using an eye during cooldown prints `<item> in cooldown` in chat. A failed swap costs nothing and starts no cooldown. Failed right-clicks play the villager no sound. Creative mode has no cooldown.
 
 The swap plays enderman teleport sounds and portal particles at both ends, with a line of particles between you and the mob.
 
@@ -70,11 +70,11 @@ Install the mod on the client and on the host. In singleplayer Save applies at o
 
 ### Controls and commands
 
-**Open config:** Keypad 1 by default (SDL scancode 89; Controls category Ric's Rinnegan Swap). Same screen as Mod Menu; the world does not pause. Rebind under Controls. An old GLFW binding (`key.keyboard.321`) is rewritten to Keypad 1 on first tick. The keybind and Mod Menu entry come from Ric's Common Lib.
+**Open config:** Keypad 1 by default (SDL scancode 89; Controls category Ric's Rinnegan Swap). Same screen as Mod Menu; the world does not pause. Rebind under Controls. An old GLFW binding (`key.keyboard.321`) is rewritten to Keypad 1 on first tick. The keybind comes from Ric's Common Lib; the mod also registers its own Mod Menu entry.
 
 There are no player commands. The mod has internal commands used by its own functions (`/rics_rinnegan_swap cooldown`, `cooldown hold`, `blocks` and `cost`).
 
-Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot at the target first (`/player <name> look` / `turn`). A failed use prints `<name> · <reason>` in chat for everyone, because a bot has no action bar you can see.
+Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot at the target first (`/player <name> look` / `turn`). Failed uses show on the action bar and play the villager no sound; health, too-far, levels, boss and no-target reasons no longer echo on chat.
 
 ## Config file
 
