@@ -62,8 +62,8 @@ public final class RinneganSwap implements ModInitializer {
         properties.component(DataComponents.ITEM_NAME, Component.translatable("item.rics_rinnegan_swap." + path)
             .withStyle(reusable ? ChatFormatting.DARK_PURPLE : ChatFormatting.LIGHT_PURPLE));
         if (reusable) {
-            // Durability 64; Unbreaking via anvil. No forced glint.
-            properties.durability(64).enchantable(15).repairable(Items.LAPIS_LAZULI);
+            // Durability 64; Unbreaking via anvil; not repairable in an anvil. No forced glint.
+            properties.durability(64).enchantable(15);
         }
         // Lore is drawn in EyeItem.appendHoverText (default LORE component did not show in Mod Tests).
         int loreLines = reusable ? 1 : 2;

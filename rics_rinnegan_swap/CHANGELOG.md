@@ -2,6 +2,12 @@
 
 All notable changes to Ric's Rinnegan Swap are listed here. Versions follow the workspace release history.
 
+## 0.13.1 (2026-12-17)
+
+- Rinnesharingan Swap is no longer repairable in an anvil (Unbreaking via enchanted book still works at 5 / 15 / 30 levels).
+- Credits name Neevan’s datapack “Teleport (Switch Places)” (Minecraft 1.19).
+- README clarifies line of sight: full blocks, solid or transparent, block the swap.
+
 ## 0.13.0 (2026-12-17)
 
 - Spanish translation covers all Minecraft 26.3 `es_*` locales (21 locale files) in addition to `en_us`; all item, lore, config, action bar and message text uses language keys.

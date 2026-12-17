@@ -4,9 +4,9 @@
 
 > **DISCLAIMER!: VIBE-CODED.** This mod was written with AI coding assistants under the direction of theRickestRic27. It is tested as described in the test notes of this README and comes with no warranty (MIT License). Read the code before you trust it.
 
-Swap places with the mob or player you are looking at, for experience levels. Version 0.13.0 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
+Swap places with the mob or player you are looking at, for experience levels. Version 0.13.1 (alpha), Fabric, Minecraft Java 26.3, Java 25. Mod id `rics_rinnegan_swap`.
 
-Install: put `rics-rinnegan-swap-0.13.0-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-1.1.0-fabric-26.3.jar` or newer; hard depends `>=1.1.0`) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
+Install: put `rics-rinnegan-swap-0.13.1-fabric-26.3.jar`, **Ric's Common Lib** (`rics-common-lib-1.1.0-fabric-26.3.jar` or newer; hard depends `>=1.1.0`) and Fabric API in the `mods` folder of the client and of the world host (in singleplayer one folder is enough). Mod Menu is optional and gives you the config screen. Old saves from the earlier id `ricnnegun` are not migrated: old eyes become missing items.
 
 ## How to use
 
@@ -18,13 +18,13 @@ There are two items. Both are used with right-click while held in the main hand.
 
 ![Recipe of the Rinnegan Swap](docs/images/eye-recipe.png)
 
-**Rinnesharingan Swap** stacks to 1, has **64 durability** (each survival success costs 1; enchant with Unbreaking I/II/III on an anvil at 5/15/30 levels; repair with lapis lazuli), no enchantment glint, red-to-purple texture with tomoes. Craft it shapeless from a Rinnegan Swap, a dragon egg, a nether star, a recovery compass and a lapis lazuli block. Lore: `Apply Unbreaking to Increase Uses`.
+**Rinnesharingan Swap** stacks to 1, has **64 durability** (each survival success costs 1; enchant with Unbreaking I/II/III on an anvil at 5/15/30 levels), no enchantment glint, red-to-purple texture with tomoes. It cannot be repaired in an anvil. Craft it shapeless from a Rinnegan Swap, a dragon egg, a nether star, a recovery compass and a lapis lazuli block. Lore: `Apply Unbreaking to Increase Uses`.
 
 ![Recipe of the Rinnesharingan Swap](docs/images/overpowered_eye-recipe.png)
 
 ### Aiming
 
-Hold an eye and look at a mob or player. For mobs the action bar shows `Name · Nb · -N lv · Healthy|Hurt`. The name is white. Distance, cost and health each use **green** when that field would allow a survival swap and **red** when it would fail (too far, not enough levels, or a mob above half health). Player targets show only `Name · Nb · -N lv` (no health status and no trailing dot). The ray goes from your eyes. It passes through air, water, lava, plants, flowers, torches, signs, rails, carpets, slabs, stairs, fences, walls, doors, trapdoors, glass panes, bars and beds. Full blocks such as stone, glass and leaves block it. The mob can be hit anywhere on its body, including small mobs such as bats and silverfish.
+Hold an eye and look at a mob or player. For mobs the action bar shows `Name · Nb · -N lv · Healthy|Hurt`. The name is white. Distance, cost and health each use **green** when that field would allow a survival swap and **red** when it would fail (too far, not enough levels, or a mob above half health). Player targets show only `Name · Nb · -N lv` (no health status and no trailing dot). Line of sight is required. The ray goes from your eyes and passes through air, water, lava, plants, flowers, torches, signs, rails, carpets, slabs, stairs, fences, walls, doors, trapdoors, glass panes, bars and beds. Full blocks, solid or transparent (such as stone, glass and leaves), block the swap. The mob can be hit anywhere on its body, including small mobs such as bats and silverfish.
 
 ### Range and cost
 
@@ -94,7 +94,7 @@ Carpet fake players: `/player <name> use` works for the eye (0.9.1). Aim the bot
 
 ## Developer notes
 
-Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-1.1.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.13.0-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
+Build with JDK 25: `.\gradlew.bat clean build`. The project pins Fabric Loom 1.19.7, Loader 0.20.1, Fabric API 0.169.0+26.3 and Gradle 9.8.2. It compiles against `releases/rics-common-lib-1.1.0-fabric-26.3.jar`. The jar is `build/libs/rics-rinnegan-swap-0.13.1-fabric-26.3.jar`. Released jars live in `releases/` and source zips in `releases/sources/` at the workspace root.
 
 The mod is a hybrid. Java registers the items, the config, the commands and the packet. The game logic is datapack functions in `src/main/resources/data/rics_rinnegan_swap/function/`.
 
@@ -113,6 +113,8 @@ Legacy: carried amethyst shards marked with the old `rinnegun` custom data are c
 Scratch scores live in the objectives `rg_work` and `rg_held`, the pending swap in `rg_pair`, `rg_pend`, `rg_sneak`, `rg_cost`, `rg_dc` and `rg_death`, the cast in the storage `rics_rinnegan_swap:cast`. A cast must stay synchronous.
 
 ## Test notes
+
+0.13.1: Rinnesharingan no longer repairable in an anvil; credits name Neevan’s datapack; line-of-sight note.
 
 0.13.0: Spanish pilot (all es_* locales). Items, config screen, aim HUD and messages now use lang keys. Boss identification (Warden, Wither, Ender Dragon, Elder Guardian) with red `Boss` / `Jefe`; single white HUD dots; player targets hide health and trailing dot; health/too-far/levels failures are action-bar only; failed eye right-clicks play villager no sound; no-target on action bar; wrapped config formula; Mod Menu entrypoint; Unbreaking I/II/III anvil costs 5/15/30; lore wording. The Common Lib denied/saved chat lines stay English (lib sends them as literals).
 
@@ -152,7 +154,9 @@ Not tested in game by a person: swapping with a player (only by the scripted cli
 
 ## Credits
 
-Inspired by a datapack remembered as **Rinnegun**. That pack shipped a separate resource pack and used a retextured carrot on a stick for the eye. No public listing with an author name was found (Modrinth, CurseForge, GitHub, Planet Minecraft) when this credit was written. This mod is not a copy of that pack: the registered items, recipes, textures and code here are original. If the original author is identified later, this section will name them.
+Inspired by Neevan’s datapack “Teleport (Switch Places)” (Minecraft 1.19), Planet Minecraft: https://www.planetminecraft.com/data-pack/teleport-switch-places/
+
+This mod is not a copy of that pack: the registered items, recipes, textures and code here are original.
 
 ## License
 
